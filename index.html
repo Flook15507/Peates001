@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PEA บันทึกภาพก่อน-หลังปฏิบัติงาน</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f6f1fb;--card:#fff;--ink:#241236;--mute:#6d5c82;--line:#e3d8f0;--tint:#efe6f8;--pea:#5e2a84;--pea-d:#3b1659;--pea-l:#8e52c8;--ok:#1f7a4d;--no:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150e1f;--card:#211630;--ink:#f3ecfa;--mute:#b9a9cf;--line:#3b2c52;--tint:#2d2040;--pea:#8e52c8;--ok:#5fd09a;--no:#ff8a80}}
+:root[data-theme="dark"]{--bg:#150e1f;--card:#211630;--ink:#f3ecfa;--mute:#b9a9cf;--line:#3b2c52;--tint:#2d2040;--pea:#8e52c8;--ok:#5fd09a;--no:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#3b1659;z-index:10}
+h1,h2,.btn{font-family:Prompt,Sarabun,sans-serif}
+header{background:linear-gradient(135deg,#3b1659 0%,#5e2a84 60%,#7b3fa8 100%);color:#fff;padding:28px 20px 56px;position:relative;overflow:hidden}
+header svg.bg{position:absolute;right:-30px;top:-20px;width:240px;opacity:.14}
+.wrap{max-width:980px;margin:0 auto}
+.brand{display:flex;gap:14px;align-items:center;position:relative}
+.logo{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+h1{font-size:clamp(1.35rem,4.5vw,1.9rem);margin:0;font-weight:600;line-height:1.25}
+header p{margin:2px 0 0;opacity:.85;font-size:.95rem}
+main{max-width:980px;margin:-34px auto 0;padding:0 16px 40px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(59,22,89,.08)}
+.perm{display:grid;gap:12px;margin-bottom:16px}
+.perm h2{margin:0;font-size:1.05rem;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--tint);flex-wrap:wrap}
+.row svg{flex:none;color:var(--pea)}
+.row b{font-weight:600;flex:1;min-width:140px}
+.chip{font-size:.82rem;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+.chip.ok{color:var(--ok);border-color:currentColor}.chip.no{color:var(--no);border-color:currentColor}
+.btn{appearance:none;border:0;cursor:pointer;border-radius:14px;padding:11px 18px;font-size:1rem;font-weight:500;background:var(--pea);color:#fff;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;min-height:46px}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--card);color:var(--pea);box-shadow:inset 0 0 0 2px var(--pea)}
+.btn.ghost{background:transparent;color:var(--mute);box-shadow:none}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:.92rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pea-l);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.panel{display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{font-family:Prompt,sans-serif;font-weight:600;border-radius:99px;padding:4px 16px;font-size:1.05rem}
+.before .tag{color:var(--pea);box-shadow:inset 0 0 0 2px var(--pea)}
+.after .tag{background:var(--pea);color:#fff}
+.view{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--tint);border:2px dashed var(--line);display:grid;place-items:center}
+.view canvas{width:100%;height:100%;object-fit:cover;display:block}
+.view:has(canvas:not([hidden])){border-style:solid}
+.empty{text-align:center;color:var(--mute);padding:16px}
+.empty svg{color:var(--pea-l);margin-bottom:6px}
+label.f{display:grid;gap:4px;font-weight:500}
+input[type=text]{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=text]:focus{border-color:var(--pea);outline:0}
+.pos{font-size:.9rem;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.pos a{color:var(--pea);font-weight:600;margin-left:6px}
+.pos svg{flex:none;margin-top:3px;color:var(--pea)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.actions .btn:not(.ghost){flex:1 1 200px}
+.note{margin:10px 2px 0;color:var(--mute);font-size:.88rem}
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+#cam[hidden]{display:none}
+#cam video{flex:1;min-height:0;width:100%;object-fit:cover}
+.cbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px calc(16px + env(safe-area-inset-bottom,0px));background:#150e1f}
+.shoot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:var(--pea-l);cursor:pointer}
+.shoot:disabled{opacity:.4}
+.camtop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.camtop span{background:rgba(59,22,89,.8);padding:4px 14px;border-radius:99px;font-family:Prompt,sans-serif}
+#camErr{position:absolute;inset:30% 20px auto;background:var(--card);padding:18px;border-radius:18px;text-align:center;display:grid;gap:10px;justify-items:center}
+#camErr[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#3b1659;color:#fff;padding:10px 18px;border-radius:14px;z-index:60;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.5h-5.8z" fill="currentColor"/></symbol>
+<symbol id="cam-i" viewBox="0 0 24 24"><path d="M9 4 7.6 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.6L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="currentColor"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<header>
+  <svg class="bg" viewBox="0 0 24 24"><use href="#bolt"/></svg>
+  <div class="wrap brand">
+    <div class="logo" style="color:#5e2a84"><svg width="32" height="32"><use href="#bolt"/></svg></div>
+    <div>
+      <h1>บันทึกภาพหน้างาน ก่อนทำ-หลังทำ</h1>
+      <p>การไฟฟ้าส่วนภูมิภาค (PEA)</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card perm" aria-labelledby="ph">
+    <h2 id="ph">เริ่มต้นใช้งาน: อนุญาตการเข้าถึง</h2>
+    <div class="row"><svg width="26" height="26"><use href="#cam-i"/></svg><b>กล้องหลัง</b><span class="chip" id="c_cam">ยังไม่ได้อนุญาต</span><button class="btn sm" id="rc">อนุญาตกล้อง</button></div>
+    <div class="row"><svg width="26" height="26"><use href="#pin"/></svg><b>ตำแหน่ง (GPS)</b><span class="chip" id="c_geo">ยังไม่ได้อนุญาต</span><button class="btn sm" id="rg">อนุญาตตำแหน่ง</button></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="actions">
+    <button class="btn" id="save" disabled>บันทึกเป็นไฟล์ PNG</button>
+    <button class="btn sec" id="drive" disabled>ส่งไปที่ Google Drive</button>
+    <a class="btn ghost sm" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">เปิด Google Drive</a>
+    <button class="btn ghost sm" id="reset">ล้างข้อมูล</button>
+  </div>
+  <p class="note">ภาพ PNG จะมีข้อความกำกับ ได้แก่ ก่อนทำ/หลังทำ, หมายเลข, พิกัด และวันเวลาที่ถ่าย</p>
+</main>
+
+<div id="cam" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="camtop"><span id="camTitle"></span><button class="btn sm" id="close" style="background:rgba(59,22,89,.85)">ปิด</button></div>
+  <div id="camErr" hidden>
+    <b>เปิดกล้องในหน้านี้ไม่ได้</b>
+    <span>ใช้กล้องหลักของเครื่องถ่ายภาพแทนได้</span>
+    <label class="btn" for="file">ถ่ายด้วยกล้องของเครื่อง</label>
+  </div>
+  <input type="file" id="file" accept="image/*" capture="environment" hidden>
+  <div class="cbar"><span></span><button class="shoot" id="shoot" aria-label="ถ่ายภาพ"></button><span style="width:40px"></span></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const L={before:"ก่อนทำ",after:"หลังทำ"};
+const S={before:{},after:{}};
+let stream=null,cur=null,pp=Promise.resolve(null),DL=null,tt;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+document.fonts&&document.fonts.load("600 20px Sarabun");
+
+["before","after"].forEach(k=>$("#grid").insertAdjacentHTML("beforeend",`
+<section class="card panel ${k}">
+  <div class="ph"><span class="tag">${L[k]}</span><button class="btn sm" id="b_${k}"><svg width="20" height="20"><use href="#cam-i"/></svg><span>ถ่ายรูป</span></button></div>
+  <div class="view">
+    <div class="empty" id="e_${k}"><svg width="44" height="44"><use href="#cam-i"/></svg><div>ยังไม่มีรูป${L[k]}</div></div>
+    <canvas id="cv_${k}" hidden></canvas>
+  </div>
+  <label class="f">หมายเลขตามรูป (${L[k]})<input type="text" id="n_${k}" placeholder="เช่น เลขเสา / มิเตอร์ / อุปกรณ์" autocomplete="off"></label>
+  <div class="pos"><svg width="18" height="18"><use href="#pin"/></svg><span id="p_${k}">ยังไม่มีพิกัด</span></div>
+</section>`));
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3500)}
+function chip(id,st){const c=$("#c_"+id);c.className="chip "+(st==="granted"?"ok":st==="denied"?"no":"");c.textContent=st==="granted"?"อนุญาตแล้ว":st==="denied"?"ถูกปฏิเสธ":"ยังไม่ได้อนุญาต"}
+async function watch(){for(const [n,id] of [["camera","cam"],["geolocation","geo"]]){try{const p=await navigator.permissions.query({name:n});chip(id,p.state);p.onchange=()=>chip(id,p.state)}catch(e){}}}
+watch();
+
+function getPos(){return new Promise(r=>{
+  if(!navigator.geolocation)return r(null);
+  navigator.geolocation.getCurrentPosition(p=>{chip("geo","granted");r({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},
+  e=>{if(e.code===1)chip("geo","denied");r(null)},{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+
+$("#rg").onclick=async()=>{const p=await getPos();toast(p?"อนุญาตตำแหน่งแล้ว":"ขอตำแหน่งไม่สำเร็จ ตรวจสอบสิทธิ์ตำแหน่งในเบราว์เซอร์")};
+$("#rc").onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});s.getTracks().forEach(t=>t.stop());chip("cam","granted");toast("อนุญาตกล้องแล้ว")}catch(e){chip("cam","denied");toast("เปิดกล้องไม่ได้ ตรวจสอบสิทธิ์กล้องในเบราว์เซอร์")}};
+
+async function openCam(k){
+  cur=k;$("#camTitle").textContent="ถ่ายรูป"+L[k];$("#cam").hidden=false;$("#camErr").hidden=true;$("#shoot").disabled=true;pp=getPos();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$("#vid");v.srcObject=stream;await v.play();chip("cam","granted");$("#shoot").disabled=false;
+  }catch(e){chip("cam","denied");$("#camErr").hidden=false}
+}
+function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#vid").srcObject=null;$("#cam").hidden=true}
+function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;render(k);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
+$("#shoot").onclick=()=>{const v=$("#vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const k=cur;closeCam();take(k,c)};
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const k=cur;closeCam();
+  try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);take(k,c)}catch(x){toast("อ่านไฟล์ภาพไม่ได้")}};
+$("#close").onclick=closeCam;
+["before","after"].forEach(k=>{$("#b_"+k).onclick=()=>openCam(k);$("#n_"+k).oninput=()=>S[k].img&&render(k)});
+
+const fmt=d=>d.toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"medium"});
+function paint(k,c){
+  const s=S[k],im=s.img;c.width=im.width;c.height=im.height;
+  const x=c.getContext("2d");x.drawImage(im,0,0);
+  const f=Math.max(18,Math.round(im.width/40)),pad=f*.8,n=$("#n_"+k).value.trim();
+  const lines=[L[k]+(n?"  หมายเลข "+n:""),
+    s.pos===undefined?"กำลังหาพิกัด...":s.pos?`พิกัด ${s.pos.lat.toFixed(6)}, ${s.pos.lon.toFixed(6)} (±${Math.round(s.pos.acc)} ม.)`:"ไม่พบพิกัด",
+    fmt(s.t)];
+  const lh=f*1.4,h=lines.length*lh+pad*2;
+  x.fillStyle="rgba(59,22,89,.85)";x.fillRect(0,im.height-h,im.width,h);
+  x.fillStyle="#b983f0";x.fillRect(0,im.height-h,f*.35,h);
+  x.fillStyle="#fff";x.textBaseline="top";
+  lines.forEach((t,i)=>{x.font=`${i?400:600} ${i?f*.85:f*1.1}px Sarabun,"Noto Sans Thai",sans-serif`;x.fillText(t,pad+f*.35,im.height-h+pad+i*lh)});
+}
+function render(k){
+  const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
+  $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";
+  if(!has)p.textContent="ยังไม่มีพิกัด";
+  else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
+  else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
+  else{p.textContent=`${s.pos.lat.toFixed(6)}, ${s.pos.lon.toFixed(6)} (±${Math.round(s.pos.acc)} ม.)`;
+    const a=document.createElement("a");a.href=`https://www.google.com/maps?q=${s.pos.lat},${s.pos.lon}`;a.target="_blank";a.rel="noopener";a.textContent="ดูแผนที่";p.append(a)}
+  const any=S.before.img||S.after.img;$("#save").disabled=!any;$("#drive").disabled=!any;
+}
+
+const z=n=>String(n).padStart(2,"0");
+const stampName=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+async function files(){
+  const out=[];
+  for(const k of ["before","after"]){const s=S[k];if(!s.img)continue;
+    const c=document.createElement("canvas");paint(k,c);
+    const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+    const n=($("#n_"+k).value.trim()||"nonumber").replace(/[\\/:*?"<>|\s]+/g,"_");
+    out.push({k,blob,name:`PEA_${k}_${n}_${stampName(s.t)}.png`});}
+  if(out.some(f=>f.name.includes("_nonumber_")))toast("ยังไม่ได้กรอกหมายเลขในบางรูป");
+  return out;
+}
+async function dl(f){
+  if(DL){try{await DL.save({filename:f.name,data:f.blob});return true}
+    catch(e){if(e.code==="rate_limited"){await sleep(1500);return dl(f)}return false}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.append(a);a.click();a.remove();return true;
+}
+$("#save").onclick=async()=>{let ok=0;const fs=await files();for(const f of fs)if(await dl(f))ok++;toast(ok?`บันทึก PNG แล้ว ${ok} ไฟล์`:"ยังไม่ได้บันทึกไฟล์")};
+$("#drive").onclick=async()=>{
+  const list=(await files()).map(f=>new File([f.blob],f.name,{type:"image/png"}));
+  if(navigator.canShare&&navigator.canShare({files:list})){
+    try{await navigator.share({files:list,title:"PEA ภาพก่อนทำ-หลังทำ"});return}catch(e){if(e.name==="AbortError")return}}
+  toast("เครื่องนี้แชร์ไฟล์ไม่ได้ ให้กดบันทึก PNG แล้วอัปโหลดผ่านปุ่มเปิด Google Drive");
+};
+$("#reset").onclick=()=>{["before","after"].forEach(k=>{S[k]={};$("#n_"+k).value="";render(k)});toast("ล้างข้อมูลแล้ว")};
+
+(async()=>{try{if(window.claude)DL=await claude.use("downloads")}catch(e){}})();
+</script>
+</body>
+</html>
