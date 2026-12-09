@@ -118,12 +118,12 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
   <div class="grid" id="grid"></div>
 
   <div class="actions">
-    <button class="btn" id="save" disabled>บันทึกเป็นไฟล์ PNG</button>
+    <button class="btn" id="save" disabled>บันทึกภาพรวมเป็น PNG</button>
     <button class="btn sec" id="drive" disabled>ส่งไปที่ Google Drive</button>
     <a class="btn ghost sm" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">เปิด Google Drive</a>
     <button class="btn ghost sm" id="reset">ล้างข้อมูล</button>
   </div>
-  <p class="note">ภาพ PNG จะมีข้อความกำกับ ได้แก่ ก่อนทำ/หลังทำ, หมายเลข, พิกัด และวันเวลาที่ถ่าย ชื่อไฟล์เรียงเลขต่อเนื่องไม่ซ้ำ ไฟล์ถัดไปคือ <b id="nx">01.png</b></p>
+  <p class="note">กดบันทึกจะรวมรูปก่อนทำและหลังทำเป็นภาพเดียว (เรียงบน-ล่างหรือซ้าย-ขวาตามแนวภาพ) ภาพ PNG จะมีข้อความกำกับ ได้แก่ ก่อนทำ/หลังทำ, หมายเลข, พิกัด และวันเวลาที่ถ่าย ชื่อไฟล์เรียงเลขต่อเนื่องไม่ซ้ำ ไฟล์ถัดไปคือ <b id="nx">01.png</b></p>
 </main>
 
 <div id="cam" hidden>
@@ -232,18 +232,28 @@ async function files(){
   const out=[];
   for(const k of ["before","after"]){const s=S[k];if(!s.img)continue;
     const c=document.createElement("canvas");paint(k,c);
-    const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+    const blob=c;
     const n=($("#n_"+k).value.trim()||"nonumber").replace(/[\\/:*?"<>|\s]+/g,"_");
-    out.push({k,blob,name:pad(seq+1+out.length)+".png"});}
+    out.push({k,blob});}
   if(["before","after"].some(k=>S[k].img&&!$("#n_"+k).value.trim()))toast("ยังไม่ได้กรอกหมายเลขในบางรูป");
-  return out;
+  return [await combine(out.map(o=>o.blob))];
+}
+async function combine(cs){
+  const g=18,side=cs.every(c=>c.height>c.width),pl=[];let W,H;
+  if(side){const h=Math.min(1400,...cs.map(c=>c.height));let px=g;cs.forEach(c=>{const w=Math.round(c.width*h/c.height);pl.push([px,g,w,h]);px+=w+g});W=px;H=h+2*g}
+  else{const w=Math.min(1400,...cs.map(c=>c.width));let py=g;cs.forEach(c=>{const h=Math.round(c.height*w/c.width);pl.push([g,py,w,h]);py+=h+g});W=w+2*g;H=py}
+  const o=document.createElement("canvas");o.width=W;o.height=H;const cx=o.getContext("2d");
+  cx.fillStyle="#3b1659";cx.fillRect(0,0,W,H);
+  cs.forEach((c,i)=>cx.drawImage(c,...pl[i]));
+  const blob=await new Promise(r=>o.toBlob(r,"image/png"));
+  return {blob,name:pad(seq+1)+".png"};
 }
 async function dl(f){
   if(DL){try{await DL.save({filename:f.name,data:f.blob});commit(parseInt(f.name));return true}
     catch(e){if(e.code==="rate_limited"){await sleep(1500);return dl(f)}return false}}
   const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.append(a);a.click();a.remove();commit(parseInt(f.name));return true;
 }
-$("#save").onclick=async()=>{let ok=0;const fs=await files();for(const f of fs)if(await dl(f))ok++;toast(ok?`บันทึก PNG แล้ว ${ok} ไฟล์`:"ยังไม่ได้บันทึกไฟล์")};
+$("#save").onclick=async()=>{let ok=0;const fs=await files();for(const f of fs)if(await dl(f))ok++;toast(ok?"บันทึกภาพรวมก่อนทำ-หลังทำแล้ว":"ยังไม่ได้บันทึกไฟล์")};
 $("#drive").onclick=async()=>{
   const list=(await files()).map(f=>new File([f.blob],f.name,{type:"image/png"}));
   if(navigator.canShare&&navigator.canShare({files:list})){
