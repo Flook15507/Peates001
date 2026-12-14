@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PEA ⚡ ปรับปรุง มิเตอร์ &amp; ไม้แป้น 🪛</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;600&family=Prompt:wght@500;600&family=Sarabun:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#f6f1fb;--card:#fff;--ink:#241236;--mute:#6d5c82;--line:#e3d8f0;--tint:#efe6f8;--pea:#5e2a84;--pea-d:#3b1659;--pea-l:#8e52c8;--ok:#1f7a4d;--no:#b3261e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -12,16 +12,16 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#150e1f;--card:#211630;--ink:#f3ecfa;--mute:#b9a9cf;--line:#3b2c52;--tint:#2d2040;--pea:#8e52c8;--ok:#5fd09a;--no:#ff8a80}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Mocha,Mali,Sarabun,"Noto Sans Thai",system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#3b1659;z-index:10}
-h1,h2,.btn{font-family:Kanit,Prompt,Sarabun,sans-serif}
+h1,h2,.btn{font-family:Mocha,Mali,Sarabun,sans-serif}
 header{background:linear-gradient(135deg,#3b1659 0%,#5e2a84 60%,#7b3fa8 100%);color:#fff;padding:28px 20px 56px;position:relative;overflow:hidden}
 header svg.bg{position:absolute;right:-30px;top:-20px;width:240px;opacity:.14}
 .wrap{max-width:980px;margin:0 auto}
 .brand{display:flex;gap:14px;align-items:center;position:relative;padding-right:96px}
 .logo{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
 h1{font-size:clamp(1.45rem,5.2vw,2.3rem);margin:0;font-weight:600;line-height:1.2;letter-spacing:.02em;text-shadow:0 2px 16px rgba(185,131,240,.55)}
-header p{margin:0;font:300 .95rem Kanit,Sarabun,sans-serif;letter-spacing:.12em;color:#f1d894}
+header p{margin:0;font:400 1rem Mocha,Mali,Sarabun,sans-serif;letter-spacing:.08em;color:#f1d894}
 .rule{height:2px;width:72px;background:linear-gradient(90deg,#f1d894,rgba(241,216,148,0));margin:8px 0 6px}
 main{max-width:980px;margin:-34px auto 0;padding:0 16px 40px;position:relative}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(59,22,89,.08)}
@@ -42,7 +42,7 @@ main{max-width:980px;margin:-34px auto 0;padding:0 16px 40px;position:relative}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 .panel{display:flex;flex-direction:column;gap:12px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tag{font-family:Kanit,Prompt,sans-serif;font-weight:600;border-radius:99px;padding:4px 16px;font-size:1.05rem}
+.tag{font-family:Mocha,Mali,sans-serif;font-weight:600;border-radius:99px;padding:4px 16px;font-size:1.05rem}
 .before .tag{color:var(--pea);box-shadow:inset 0 0 0 2px var(--pea)}
 .after .tag{background:var(--pea);color:#fff}
 .view{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--tint);border:2px dashed var(--line);display:grid;place-items:center}
@@ -72,7 +72,7 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#3b1659;color:#fff;padding:10px 18px;border-radius:14px;z-index:60;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 .permbox{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:20}
-.pill{display:flex;align-items:center;gap:6px;font:500 .85rem Prompt,Sarabun,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:5px 12px;cursor:pointer}
+.pill{display:flex;align-items:center;gap:6px;font:500 .9rem Mocha,Mali,Sarabun,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:5px 12px;cursor:pointer}
 .dot{width:9px;height:9px;border-radius:50%;background:#f5c542;display:inline-block}.dot.ok{background:#4cd08a}.dot.no{background:#ff6b63}
 .ppanel{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:8px;box-shadow:0 12px 32px rgba(59,22,89,.25)}
 .ppanel[hidden]{display:none}
@@ -84,6 +84,15 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 .okic{width:64px;height:64px;border-radius:50%;background:#1f7a4d;color:#fff;display:grid;place-items:center}
 #okl{margin:0;padding:0;list-style:none;font-size:.82rem;color:var(--mute);word-break:break-all}
 .okbtn{display:grid;gap:8px;width:100%;margin-top:6px}
+.gd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(135deg,var(--card),var(--tint))}
+.gd b{font-size:1.1rem}.fo{display:flex;align-items:center;gap:10px;min-width:0}.fo span:not(.chip){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aib{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--mute);flex-wrap:wrap}
+#fp{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}#fp[hidden]{display:none}
+.fbox{background:var(--card);border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:80vh;display:grid;gap:10px;grid-template-rows:auto 1fr auto auto}
+#fl{overflow:auto;display:grid;gap:6px;align-content:start;color:var(--mute)}
+#fl button{text-align:left;background:var(--tint);color:var(--ink);border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.nf{display:flex;gap:8px}.nf input{flex:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -115,6 +124,7 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 </header>
 
 <main>
+  <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
   <div class="grid" id="grid"></div>
 
   <div class="actions">
@@ -146,6 +156,7 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
     <div class="okbtn"><button class="btn" id="oknew">เริ่มงานใหม่ (ล้างข้อมูล)</button><button class="btn sec" id="okclose">ปิด</button></div>
   </div>
 </div>
+<div id="fp" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="เลือกโฟลเดอร์เก็บงาน"><h2 style="margin:0">เลือกโฟลเดอร์เก็บงาน</h2><div id="fl"></div><div class="nf"><input type="text" id="nfi" placeholder="ชื่อโฟลเดอร์ใหม่"><button class="btn sm" id="nfb">สร้าง</button></div><button class="btn sec sm" id="fx">ปิด</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -163,7 +174,8 @@ document.fonts&&document.fonts.load("600 20px Sarabun");
     <div class="empty" id="e_${k}"><svg width="44" height="44"><use href="#cam-i"/></svg><div>ยังไม่มีรูป${L[k]}</div></div>
     <canvas id="cv_${k}" hidden></canvas>
   </div>
-  <label class="f">หมายเลขตามรูป (${L[k]})<input type="text" id="n_${k}" placeholder="เช่น เลขเสา / มิเตอร์ / อุปกรณ์" autocomplete="off"></label>
+  <div class="two"><label class="f">เลข PEA<input type="text" id="n_${k}" placeholder="เลข PEA" autocomplete="off"></label><label class="f">เลขหน่วยมิเตอร์<input type="text" id="u_${k}" inputmode="decimal" placeholder="kWh" autocomplete="off"></label></div>
+  <div class="aib"><button class="btn sm sec" id="ar_${k}" disabled>อ่านเลขด้วย AI</button><span id="ai_${k}"></span></div>
   <div class="pos"><svg width="18" height="18"><use href="#pin"/></svg><span id="p_${k}">ยังไม่มีพิกัด</span></div>
 </section>`));
 
@@ -188,19 +200,19 @@ async function openCam(k){
   }catch(e){chip("cam","denied");$("#camErr").hidden=false}
 }
 function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#vid").srcObject=null;$("#cam").hidden=true}
-function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;render(k);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
+function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;render(k);readAI(k);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
 $("#shoot").onclick=()=>{const v=$("#vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const k=cur;closeCam();take(k,c)};
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const k=cur;closeCam();
   try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);take(k,c)}catch(x){toast("อ่านไฟล์ภาพไม่ได้")}};
 $("#close").onclick=closeCam;
-["before","after"].forEach(k=>{$("#b_"+k).onclick=()=>openCam(k);$("#n_"+k).oninput=()=>S[k].img&&render(k)});
+["before","after"].forEach(k=>{$("#b_"+k).onclick=()=>openCam(k);$("#ar_"+k).onclick=()=>readAI(k,true);$("#n_"+k).oninput=$("#u_"+k).oninput=()=>S[k].img&&render(k)});
 
 const fmt=d=>d.toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"medium"});
 function paint(k,c){
   const s=S[k],im=s.img;c.width=im.width;c.height=im.height;
   const x=c.getContext("2d");x.drawImage(im,0,0);
   const f=Math.max(18,Math.round(im.width/40)),pad=f*.8,n=$("#n_"+k).value.trim();
-  const lines=[L[k]+(n?"  หมายเลข "+n:""),
+  const u=$("#u_"+k).value.trim();const lines=[L[k]+(n?"  PEA "+n:"")+(u?"  หน่วย "+u:""),
     s.pos===undefined?"กำลังหาพิกัด...":s.pos?`พิกัด ${s.pos.lat.toFixed(6)}, ${s.pos.lon.toFixed(6)} (±${Math.round(s.pos.acc)} ม.)`:"ไม่พบพิกัด",
     fmt(s.t)];
   const lh=f*1.4,h=lines.length*lh+pad*2;
@@ -212,7 +224,7 @@ function paint(k,c){
 function render(k){
   const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
   $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
-  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!AIOK;
   if(!has)p.textContent="ยังไม่มีพิกัด";
   else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
   else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
@@ -255,12 +267,13 @@ async function dl(f){
 }
 $("#save").onclick=async()=>{let ok=0;const fs=await files();for(const f of fs)if(await dl(f))ok++;toast(ok?"บันทึกภาพรวมก่อนทำ-หลังทำแล้ว":"ยังไม่ได้บันทึกไฟล์")};
 $("#drive").onclick=async()=>{
+  if(MCP&&await gdUpload())return;
   const list=(await files()).map(f=>new File([f.blob],f.name,{type:"image/png"}));
   if(navigator.canShare&&navigator.canShare({files:list})){
     try{await navigator.share({files:list,title:"PEA ภาพก่อนทำ-หลังทำ"});commit(parseInt(list[list.length-1].name));showOk(list.map(f=>f.name));return}catch(e){if(e.name==="AbortError")return}}
   toast("เครื่องนี้แชร์ไฟล์ไม่ได้ ให้กดบันทึก PNG แล้วอัปโหลดผ่านปุ่มเปิด Google Drive");
 };
-$("#reset").onclick=()=>{["before","after"].forEach(k=>{S[k]={};$("#n_"+k).value="";render(k)});toast("ล้างข้อมูลแล้ว")};
+$("#reset").onclick=()=>{["before","after"].forEach(k=>{S[k]={};$("#n_"+k).value="";$("#u_"+k).value="";$("#ai_"+k).textContent="";render(k)});toast("ล้างข้อมูลแล้ว")};
 
 function showOk(names){const l=$("#okl");l.replaceChildren(...names.map(n=>{const li=document.createElement("li");li.textContent=n;return li}));$("#ok").hidden=false;$("#oknew").focus()}
 $("#okclose").onclick=()=>{$("#ok").hidden=true};
@@ -270,7 +283,63 @@ const tp=o=>{pp_.hidden=!o;pb.setAttribute("aria-expanded",o)};
 pb.onclick=()=>tp(pp_.hidden);
 document.addEventListener("click",e=>{if(!e.target.closest(".permbox"))tp(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){tp(false);$("#ok").hidden=true}});
-(async()=>{try{if(window.claude)DL=await claude.use("downloads")}catch(e){}})();
+const GDN='Google Drive';let MCP=null,SMP=null,AIOK=false,FA=false,GD={id:'',name:''};
+try{GD=JSON.parse(localStorage.getItem('pea_gd'))||GD}catch(e){}
+const U=async n=>{try{return await claude.use(n)}catch(e){return null}};
+function gdShow(ok){$('#gdn').textContent=GD.id?GD.name:'ยังไม่ได้เลือกโฟลเดอร์';const c=$('#gds');c.className='chip'+(GD.id||ok?' ok':'');c.textContent=GD.id?'เลือกแล้ว':ok?'เชื่อมต่อแล้ว':'ยังไม่ได้เชื่อมต่อ'}
+function gdErr(e){const c=e&&e.code;toast(c==='server_not_connected'?'ยังไม่ได้เพิ่ม Google Drive ในบัญชี Claude (ตั้งค่า > Connectors)':c==='needs_reauth'?'การเชื่อมต่อ Google Drive หมดอายุ ต้องเชื่อมใหม่':(c==='approval_required'||c==='not_granted')?'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Google Drive':'เชื่อมต่อ Google Drive ไม่สำเร็จ ลองอีกครั้ง')}
+const rows=p=>(Array.isArray(p)?p:p&&(p.files||p.items||p.results))||[];
+function pick(f){GD={id:f.id,name:f.name||'โฟลเดอร์'};try{localStorage.setItem('pea_gd',JSON.stringify(GD))}catch(e){}gdShow(true);$('#fp').hidden=true;toast('เลือกโฟลเดอร์ '+GD.name)}
+async function gdOpen(){
+  if(!MCP){toast('ต้องเปิดหน้านี้ผ่าน claude.ai จึงจะเชื่อมต่อ Google Drive ได้');return}
+  $('#fp').hidden=false;$('#fl').textContent='กำลังโหลดโฟลเดอร์...';
+  try{
+    const r=await MCP.callTool(GDN,'search_files',{query:"mimeType = 'application/vnd.google-apps.folder'",pageSize:40,orderBy:'modifiedTime desc',excludeContentSnippets:true});
+    const fs=rows(r.payload).map(f=>({id:f.id||f.fileId,name:f.title||f.name})).filter(f=>f.id);
+    gdShow(true);const box=$('#fl');box.replaceChildren();
+    if(!fs.length)box.textContent='ยังไม่พบโฟลเดอร์ สร้างโฟลเดอร์ใหม่ด้านล่างได้';
+    fs.forEach(f=>{const b=document.createElement('button');b.textContent='📁 '+(f.name||'(ไม่มีชื่อ)');b.onclick=()=>pick(f);box.append(b)});
+  }catch(e){$('#fp').hidden=true;gdErr(e)}
+}
+$('#gdc').onclick=gdOpen;$('#fx').onclick=()=>{$('#fp').hidden=true};
+$('#nfb').onclick=async()=>{const n=$('#nfi').value.trim();if(!n||!MCP)return;
+  try{const r=await MCP.callTool(GDN,'create_file',{title:n,mimeType:'application/vnd.google-apps.folder'});const p=r.payload||{},id=p.id||p.fileId;
+    if(!id){toast('สร้างโฟลเดอร์แล้ว แต่อ่านรหัสไม่ได้ ลองเลือกจากรายการ');return}
+    $('#nfi').value='';pick({id,name:n})}catch(e){gdErr(e)}};
+async function gdUpload(){
+  if(!GD.id){gdOpen();return true}
+  if(!FA)return false;
+  const [f]=await files();toast('กำลังอัปโหลดไป Google Drive...');
+  try{
+    await MCP.callTool(GDN,'create_file',{title:f.name,base64Content:{$file:{data:f.blob,name:f.name,type:'image/png'}},contentMimeType:'image/png',parentId:GD.id,disableConversionToGoogleType:true});
+    commit(parseInt(f.name));showOk([f.name+' → '+GD.name]);
+  }catch(e){gdErr(e)}
+  return true;
+}
+async function readAI(k,force){
+  const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
+  if(!AIOK||!SMP){st.textContent='AI ยังใช้ไม่ได้ในหน้านี้ กรอกเลขเองได้';return}
+  st.textContent='AI กำลังอ่านเลข...';
+  try{
+    const b=await new Promise(res=>s.img.toBlob(res,'image/jpeg',.9));
+    const o=await SMP.json('This is a photo of an electricity meter in Thailand (PEA). Return ONLY a JSON object {"pea": string or null, "unit": string or null}. pea = the PEA equipment number printed on the meter label or sticker (digits, may include letters). unit = the kWh reading shown on the meter display or dial (digits only). Use null when not clearly visible. Do not guess.',{images:[b],modelTier:'quick'});
+    const pe=o&&o.pea!=null?String(o.pea).trim():'',un=o&&o.unit!=null?String(o.unit).trim():'';
+    if(S[k]!==s)return;
+    if(pe&&(force||!$('#n_'+k).value.trim()))$('#n_'+k).value=pe;
+    if(un&&(force||!$('#u_'+k).value.trim()))$('#u_'+k).value=un;
+    st.textContent=(pe||un)?'AI อ่านเลขแล้ว ตรวจสอบก่อนบันทึก':'AI ไม่พบเลขในภาพ กรอกเองได้';
+    render(k);
+  }catch(e){st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#fp').hidden=true});
+(async()=>{
+  if(!window.claude){gdShow(false);return}
+  DL=await U('downloads');SMP=await U('sample');
+  try{if(SMP){const l=await SMP.limits();AIOK=!!(l&&l.images)}}catch(e){}
+  MCP=await U('mcp');
+  try{if(MCP){const t=await MCP.listTools();FA=!!(t&&t.fileArgs)}}catch(e){}
+  ['before','after'].forEach(k=>{if(S[k].img)render(k)});gdShow(false);
+})();
 </script>
 </body>
 </html>
