@@ -379,21 +379,21 @@ function showAI(k,s,R,force,fin){
   let t;
   if(!fin&&R.low)t=(R.pea||R.unit?lastEng+' อ่านเบื้องต้น ('+bits+') ':'')+'กำลังตรวจซ้ำให้แม่นขึ้น...';
   else if(!R.pea&&!R.unit)t='AI ไม่พบเลขในภาพ กรอกเองได้'+(s.blur?' (ภาพอาจเบลอ ลองถ่ายใหม่)':'');
-  else t=lastEng+' อ่านเลขแล้ว ('+bits+')'+(R.n>1?' ตรวจ 2 รอบ':'')+(weak?' ⚠ มั่นใจไม่มาก ตรวจก่อนบันทึก'+(s.blur?' (ภาพอาจเบลอ)':''):' ตรวจสอบก่อนบันทึก')+nearMsg(R.pea)+(R.rt?' | มิเตอร์ '+R.rt+(R.rt==='5(15)'?' (ไม่อ่านเลขหลังจุด)':''):'');
+  else t=lastEng+' อ่านเลขแล้ว ('+bits+')'+(R.n>1?' ตรวจหลายแหล่ง':'')+(weak?' ⚠ มั่นใจไม่มาก ตรวจก่อนบันทึก'+(s.blur?' (ภาพอาจเบลอ)':''):' ตรวจสอบก่อนบันทึก')+nearMsg(R.pea)+(R.rt?' | มิเตอร์ '+R.rt+(R.rt==='5(15)'?' (ไม่อ่านเลขหลังจุด)':''):'');
   st.textContent=t;render(k)}
 async function readAI(k,force){
   const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
-  const run=s.run=(s.run||0)+1,live=()=>S[k]===s&&s.run===run;s.w={};s.blur=blurry(s.img);
+  const run=s.run=(s.run||0)+1,live=()=>S[k]===s&&s.run===run;s.w={};LASTTD=false;s.blur=blurry(s.img);
   st.textContent='AI กำลังอ่านเลข...';$('#alt_'+k).replaceChildren();
   try{
     /* รอบ 1: ภาพย่อ 1280px ส่งเร็ว แสดงผลทันที */
     const o1=await extract(await jpeg(s.img,1280,.85),k,1);if(!live())return;
-    const ru=normRating($('#r_'+k).value),rt=ru||normRating(o1&&o1.rating);
+    const ru=normRating($('#r_'+k).value),rt=ru||[].concat(o1).map(o=>normRating(o&&o.rating)).find(Boolean)||'';
     if(rt&&!ru)$('#r_'+k).value=rt;
-    let R=resolve([o1],rt);showAI(k,s,R,force,false);
+    let R=resolve([].concat(o1),rt);showAI(k,s,R,force,false);
     /* รอบ 2: ตรวจซ้ำเฉพาะเมื่อความน่าจะเป็นต่ำกว่า 90% (ภาพละเอียดขึ้น+คอนทราสต์) แล้วรวมผล */
     if(R.low){
-      try{const o2=await extract(await jpeg(s.img,2000,.92,true),k,2);if(!live())return;R=resolve([o1,o2],rt)}catch(e){}
+      try{const o2=await extract(await jpeg(s.img,2000,.92,true),k,2);if(!live())return;R=resolve([].concat(o1,o2),rt)}catch(e){}
       showAI(k,s,R,force,true)}
   }catch(e){if(live())st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':(e&&e.msg)||'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
 }
@@ -463,9 +463,19 @@ function pickLocal(words,text){
   const pack=a=>a.length?{v:a[0].t,c:a[0].c,alts:a.slice(1).filter(x=>x.t.length===a[0].t.length).slice(0,3).map(x=>x.t)}:null;
   const m=dig(text).toUpperCase().match(/\b(5|15)\s*[\(\[]\s*(15|45|100)\s*[\)\]]/);
   return{rating:m?m[1]+'('+m[2]+')':null,pea:pack(P),unit:pack(U)}}
+let LASTTD=false,TDX;
+/* AI อ่านข้อความที่มากับมือถือ/เบราว์เซอร์ (Shape Detection: TextDetector) ถ้าเครื่องรองรับ */
+async function tdRead(img){
+  if(TDX===false||!('TextDetector' in window))return null;
+  try{TDX=TDX||new TextDetector();const r=await TDX.detect(img),words=[];
+    r.forEach(b=>{const bb=b.boundingBox||{y:0,height:1};String(b.rawValue||'').split(/\s+/).forEach(t=>{if(t)words.push({text:t,confidence:85,bbox:{y0:bb.y,y1:bb.y+bb.height}})})});
+    return words.length?pickLocal(words,r.map(b=>b.rawValue).join(' ')):null}
+  catch(e){TDX=false;return null}}
 async function ocrLocal(img,pass,k){
-  const w=await tw(()=>{const e=$('#ai_'+k);if(e)e.textContent='กำลังโหลด OCR ในเครื่อง (ครั้งแรกประมาณ 10-15 MB)...'});
-  const d=(await w.recognize(ocrCanvas(img,pass))).data;return pickLocal(d.words||[],d.text||'')}
+  const ts=tw(()=>{const e=$('#ai_'+k);if(e)e.textContent='กำลังโหลด OCR ในเครื่อง (ครั้งแรกประมาณ 10-15 MB)...'}).then(w=>w.recognize(ocrCanvas(img,pass))).then(r=>pickLocal(r.data.words||[],r.data.text||'')).catch(e=>({e}));
+  const td=pass===1?await tdRead(img):null,t=await ts,out=[];
+  if(td){out.push(td);LASTTD=true}if(!t.e)out.push(t);
+  if(!out.length)throw t.e;return out}
 async function extract(b,k,pass){
   const m=engM(),remote=gkey()||(AIOK&&SMP);let fb=false;
   if(m==='gemini'&&!remote)throw{msg:'ยังไม่ได้ใส่ Gemini API Key (หรือเปลี่ยนโหมดเป็นอัตโนมัติ/OCR ในเครื่อง)'};
@@ -473,7 +483,7 @@ async function extract(b,k,pass){
     try{return await extRemote(b,k,pass)}
     catch(e){if(m==='gemini')throw e;if(e&&e.st===429)COOL=Date.now()+90000;fb=true}}
   const o=await ocrLocal(S[k].img,pass,k);
-  lastEng=fb||(m==='auto'&&remote)?'OCR ในเครื่อง (สำรอง)':'OCR ในเครื่อง';return o}
+  lastEng=(fb||(m==='auto'&&remote)?'OCR ในเครื่อง (สำรอง)':'OCR ในเครื่อง')+(LASTTD?' + AI มือถือ':'');return o}
 let NOTH=false;
 async function extRemote(b,k,pass){
   const key=gkey(),prompt=buildPrompt(k,pass);
