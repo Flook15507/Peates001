@@ -129,7 +129,7 @@ input.warn{border-color:#d98a00;background:rgba(217,138,0,.1)}
 
 <main>
   <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
-  <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span></summary><div class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
+  <details class="card gk" id="gk"><summary><b>AI อ่านเลข</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span></summary><div class="gkb"><label class="f">โหมดอ่านเลข<select id="gme"><option value="auto">อัตโนมัติ (Gemini ก่อน ถ้าเต็มโควตา/ใช้ไม่ได้ สลับเป็น OCR ในเครื่อง)</option><option value="local">OCR ในเครื่องอย่างเดียว (ฟรี ไม่จำกัด ไม่ต้องใช้คีย์)</option><option value="gemini">Gemini อย่างเดียว</option></select></label><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น (โหมด OCR ในเครื่องไม่ส่งรูปออกไปไหน)</p></div></details>
   <div class="grid" id="grid"></div>
 
   <div class="actions">
@@ -200,14 +200,14 @@ $("#rg").onclick=async()=>{const p=await getPos();toast(p?"อนุญาตต
 $("#rc").onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});s.getTracks().forEach(t=>t.stop());chip("cam","granted");toast("อนุญาตกล้องแล้ว")}catch(e){chip("cam","denied");toast("เปิดกล้องไม่ได้ ตรวจสอบสิทธิ์กล้องในเบราว์เซอร์")}};
 
 async function openCam(k){
-  cur=k;$("#camTitle").textContent="ถ่ายรูป"+L[k];$("#cam").hidden=false;$("#camErr").hidden=true;$("#shoot").disabled=true;pp=getPos();
+  cur=k;if(engM()==="local"||(engM()==="auto"&&!gkey()&&!(AIOK&&SMP)))tw().catch(()=>{});$("#camTitle").textContent="ถ่ายรูป"+L[k];$("#cam").hidden=false;$("#camErr").hidden=true;$("#shoot").disabled=true;pp=getPos();
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440},focusMode:{ideal:"continuous"}},audio:false});
     const v=$("#vid");v.srcObject=stream;await v.play();chip("cam","granted");$("#shoot").disabled=false;
   }catch(e){chip("cam","denied");$("#camErr").hidden=false}
 }
 function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#vid").srcObject=null;$("#cam").hidden=true}
-function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;if(gkey()||(AIOK&&SMP)){$('#n_'+k).value='';$('#u_'+k).value='';$('#r_'+k).value=''}$('#alt_'+k).replaceChildren();render(k);readAI(k,true);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
+function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;{$('#n_'+k).value='';$('#u_'+k).value='';$('#r_'+k).value=''}$('#alt_'+k).replaceChildren();render(k);readAI(k,true);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
 $("#shoot").onclick=()=>{const v=$("#vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const k=cur;closeCam();take(k,c)};
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const k=cur;closeCam();
   try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);take(k,c)}catch(x){toast("อ่านไฟล์ภาพไม่ได้")}};
@@ -231,7 +231,7 @@ function paint(k,c){
 function render(k){
   const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
   $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
-  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!(AIOK||gkey());
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has;
   if(!has)p.textContent="ยังไม่มีพิกัด";
   else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
   else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
@@ -383,7 +383,6 @@ function showAI(k,s,R,force,fin){
   st.textContent=t;render(k)}
 async function readAI(k,force){
   const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
-  if(!gkey()&&(!AIOK||!SMP)){st.textContent='ยังไม่ได้ใส่ Gemini API Key กรอกเลขเองได้';return}
   const run=s.run=(s.run||0)+1,live=()=>S[k]===s&&s.run===run;s.w={};s.blur=blurry(s.img);
   st.textContent='AI กำลังอ่านเลข...';$('#alt_'+k).replaceChildren();
   try{
@@ -440,8 +439,43 @@ function learn(k){
 $('#lrc').onclick=()=>{LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[],cf:{}};lsave();lrShow();toast('ล้างข้อมูลที่เรียนรู้แล้ว')};lrShow();
 const lsg=k=>{try{return(localStorage.getItem(k)||'').trim()}catch(e){return''}};
 const gkey=()=>lsg('pea_gkey'),gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
-let NOTH=false;
+const engM=()=>lsg('pea_engine')||'auto';let COOL=0;
+/* ===== OCR ในเครื่อง (Tesseract.js) ฟรี ไม่จำกัดจำนวนครั้ง ===== */
+const loadJs=u=>new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej({msg:'โหลด OCR ในเครื่องไม่ได้ (ต้องต่ออินเทอร์เน็ตครั้งแรก หรือหน้านี้ถูกจำกัดการโหลดสคริปต์ภายนอก) กรอกเลขเองได้'});document.head.append(s)});
+let TWP=null;
+function tw(note){return TWP||(TWP=(async()=>{note&&note();await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');const w=await Tesseract.createWorker('eng',1);await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789.()-ABCDEFGHIJKLMNOPQRSTUVWXYZ'});return w})().catch(e=>{TWP=null;throw e&&e.msg?e:{msg:'เริ่ม OCR ในเครื่องไม่สำเร็จ กรอกเลขเองได้'}}))}
+function ocrCanvas(img,pass){
+  const k=Math.min(2,(pass===2?2400:1600)/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data,n=c.width*c.height,g=new Uint8Array(n),h=new Array(256).fill(0);
+  for(let i=0;i<n;i++){const v=Math.round(.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2]);g[i]=v;h[v]++}
+  let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<n*.02)lo++;a=0;while(hi>0&&(a+=h[hi])<n*.02)hi--;
+  let th=-1;
+  if(pass===2){let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sb=0,wb=0,mx=0;for(let i=0;i<256;i++){wb+=h[i];const wf=n-wb;if(!wb)continue;if(!wf)break;sb+=i*h[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)**2;if(v>mx){mx=v;th=i}}}
+  const sc=255/Math.max(1,hi-lo);
+  for(let i=0;i<n;i++){const v=th>=0?(g[i]>th?255:0):clamp((g[i]-lo)*sc,0,255);d[i*4]=d[i*4+1]=d[i*4+2]=v}
+  x.putImageData(im,0,0);return c}
+/* เลือกเลข PEA / เลขหน่วย จากคำที่ OCR เจอ แล้วส่งเข้าระบบความน่าจะเป็นเดิม */
+function pickLocal(words,text){
+  const W=words.map((w,i)=>({t:dig(w.text).toUpperCase().replace(/[^0-9A-Z.\-]/g,'').replace(/^\.+|\.+$/g,''),c:clamp((w.confidence||0)/100*.92,.05,.9),h:w.bbox?w.bbox.y1-w.bbox.y0:1,pv:/PEA/.test(dig((words[i-1]||{}).text||'').toUpperCase())})).filter(w=>w.t);
+  const U=W.filter(w=>/^\d{3,9}(\.\d{1,3})?$/.test(w.t)).sort((a,b)=>b.h*b.c-a.h*a.c),uo=U[0];
+  const P=W.filter(w=>w!==uo&&w.t.replace(/[^0-9A-Z]/g,'').length>=6&&/\d{4,}/.test(w.t)&&!w.t.includes('.')).map(w=>({...w,s:w.c*(1+(w.pv?1:0)+(LR.known.some(x=>shapeOf(x)===shapeOf(w.t))?1:0))})).sort((a,b)=>b.s-a.s);
+  const pack=a=>a.length?{v:a[0].t,c:a[0].c,alts:a.slice(1).filter(x=>x.t.length===a[0].t.length).slice(0,3).map(x=>x.t)}:null;
+  const m=dig(text).toUpperCase().match(/\b(5|15)\s*[\(\[]\s*(15|45|100)\s*[\)\]]/);
+  return{rating:m?m[1]+'('+m[2]+')':null,pea:pack(P),unit:pack(U)}}
+async function ocrLocal(img,pass,k){
+  const w=await tw(()=>{const e=$('#ai_'+k);if(e)e.textContent='กำลังโหลด OCR ในเครื่อง (ครั้งแรกประมาณ 10-15 MB)...'});
+  const d=(await w.recognize(ocrCanvas(img,pass))).data;return pickLocal(d.words||[],d.text||'')}
 async function extract(b,k,pass){
+  const m=engM(),remote=gkey()||(AIOK&&SMP);let fb=false;
+  if(m==='gemini'&&!remote)throw{msg:'ยังไม่ได้ใส่ Gemini API Key (หรือเปลี่ยนโหมดเป็นอัตโนมัติ/OCR ในเครื่อง)'};
+  if(m!=='local'&&remote&&!(m==='auto'&&Date.now()<COOL)){
+    try{return await extRemote(b,k,pass)}
+    catch(e){if(m==='gemini')throw e;if(e&&e.st===429)COOL=Date.now()+90000;fb=true}}
+  const o=await ocrLocal(S[k].img,pass,k);
+  lastEng=fb||(m==='auto'&&remote)?'OCR ในเครื่อง (สำรอง)':'OCR ในเครื่อง';return o}
+let NOTH=false;
+async function extRemote(b,k,pass){
   const key=gkey(),prompt=buildPrompt(k,pass);
   if(key){
     try{
@@ -449,7 +483,7 @@ async function extract(b,k,pass){
       const img={inline_data:{mime_type:'image/jpeg',data:btoa(bin)}},url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent';
       const go=th=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[...shots(prompt),img]}],generationConfig:Object.assign({responseMimeType:'application/json',temperature:pass===2?.1:0,maxOutputTokens:4096},th?{thinkingConfig:{thinkingBudget:pass===2?1024:0}}:{})})});
       let r=await go(!NOTH);if(r.status===400&&!NOTH){NOTH=true;r=await go(false)}
-      if(!r.ok){const t=r.status;throw{msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
+      if(!r.ok){const t=r.status;throw{st:t,msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
       const j=await r.json(),tx=(((j.candidates||[])[0]||{}).content||{}).parts,t=(tx||[]).map(p=>p.text||'').join(''),m=t.match(/\{[\s\S]*\}/);
       lastEng='Gemini';return JSON.parse(m?m[0]:t);
     }catch(e){
@@ -461,7 +495,7 @@ async function extract(b,k,pass){
   return SMP.json(prompt,{images:[b],modelTier:'quick'});
 }
 function gkShow(){const k=gkey(),c=$('#gks');c.className='chip'+(k?' ok':'');c.textContent=k?'ใช้คีย์ที่บันทึกไว้':'ยังไม่ได้ใส่คีย์';['before','after'].forEach(x=>S[x].img&&render(x))}
-$('#gki').value=gkey();$('#gmi').value=lsg('pea_gmodel');$('#gk').open=!gkey();gkShow();
+$('#gki').value=gkey();$('#gmi').value=lsg('pea_gmodel');$('#gme').value=engM();$('#gme').onchange=()=>{try{localStorage.setItem('pea_engine',$('#gme').value)}catch(e){}toast('เปลี่ยนโหมดอ่านเลขแล้ว')};gkShow();
 $('#gksave').onclick=()=>{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}
   try{localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
   $('#gk').open=false;gkShow();toast('บันทึกคีย์แล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
