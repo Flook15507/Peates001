@@ -166,8 +166,8 @@ select{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--
 </div>
 <div id="fp" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="เลือกโฟลเดอร์เก็บงาน"><h2 style="margin:0">เลือกโฟลเดอร์เก็บงาน</h2><div id="fl"></div><div class="nf"><input type="text" id="nfi" placeholder="ชื่อโฟลเดอร์ใหม่"><button class="btn sm" id="nfb">สร้าง</button></div><button class="btn sec sm" id="fx">ปิด</button></div></div>
 <div id="fo" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="ใช้ Folax อ่านเลข"><h2 style="margin:0">ใช้ Folax อ่านเลข</h2>
-<ol class="note" style="margin:0;padding-left:20px"><li>กด แชร์รูปไป Folax แล้วเลือก Folax ถ้ามีในรายการ หรือเปิดรูปค้างไว้บนหน้าจอ</li><li>เรียก Folax (กดปุ่มเพาเวอร์ค้างไว้) แล้วสั่งให้ดึงข้อความจากรูป หรือใช้ Smart Touch</li><li>คัดลอกข้อความที่ได้ แล้วกด วางจากคลิปบอร์ด</li><li>กด นำเลขเข้าช่อง</li></ol>
-<div class="aib"><button class="btn sm" id="fosh">แชร์รูปไป Folax</button><button class="btn sm sec" id="fopa">วางจากคลิปบอร์ด</button></div>
+<ol class="note" style="margin:0;padding-left:20px"><li>กด คัดลอกคำสั่งสำหรับ Folax แล้วกด แชร์รูปไป Folax เลือก Folax ถ้ามีในรายการ หรือเปิดรูปค้างไว้บนหน้าจอ</li><li>เปิดแชท Folax วางคำสั่งที่คัดลอกไว้พร้อมรูป (หรือเรียก Folax ด้วยปุ่มเพาเวอร์ค้างไว้แล้วใช้ Smart Touch)</li><li>คัดลอกข้อความที่ได้ แล้วกด วางจากคลิปบอร์ด</li><li>กด นำเลขเข้าช่อง</li></ol>
+<div class="aib"><button class="btn sm" id="focp">คัดลอกคำสั่งสำหรับ Folax</button><button class="btn sm sec" id="fosh">แชร์รูปไป Folax</button><button class="btn sm sec" id="fopa">วางจากคลิปบอร์ด</button></div>
 <textarea id="fot" rows="4" placeholder="วางข้อความจาก Folax ที่นี่"></textarea>
 <div class="aib"><button class="btn sm" id="foin">นำเลขเข้าช่อง</button><button class="btn sm sec" id="fox">ปิด</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -469,10 +469,20 @@ function parseTxt(t,k){
   const toks=(s.replace(/(\d+)\s*\(\s*(\d+)\s*\)/g,' ').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.'));
   const L=x=>x.split('.')[0].length,want=mode(LR.known.map(y=>y.length));
   const pea=toks.find(x=>LR.known.includes(x))||(want&&toks.find(x=>x.replace('.','').length===want))||toks.filter(x=>x.replace('.','').length>=8).sort((a,b)=>b.length-a.length)[0]||'';
-  const km=s.match(/(\d[\d.,]*)\s*k\s*w\s*h/i)||s.match(/k\s*w\s*h\s*[:=]?\s*(\d[\d.,]*)/i),um=mode(LR.units.filter(y=>y.r===rt).map(y=>L(y.v)));
+  const q=s.replace(/(\d+)\s*\(\s*(\d+)\s*\)/g,' '),km=q.match(/k\s*w\s*h[ \t]*[:=]?[ \t]*(\d[\d.,]*)/i)||q.match(/(\d[\d.,]*)[ \t]*k\s*w\s*h/i),um=mode(LR.units.filter(y=>y.r===rt).map(y=>L(y.v)));
   const u=km?km[1].replace(',','.'):(toks.find(x=>x!==pea&&(um?L(x)===um:L(x)>=4&&L(x)<=7))||'');
   return{pea:cleanPea(pea),unit:applyRule(rt,cleanUnit(u)),rating:rt}}
 ['before','after'].forEach(k=>{$('#fx_'+k).onclick=()=>{FK=k;$('#fot').value='';$('#fo').hidden=false}});
+function folaxPrompt(k){
+  const r=normRating($('#r_'+k).value);
+  const rule=r==='5(15)'?['- นี่คือมิเตอร์ 5(15) ให้อ่านเฉพาะเลขก่อนจุดทศนิยม ไม่ต้องอ่านเลขหลังจุด (ช่องสีแดงหรือหลักสุดท้าย)']:r?['- นี่คือมิเตอร์ '+r+' ให้อ่านเลขหน่วยให้ครบทุกหลักรวมหลังจุด']:['- ถ้าเป็นมิเตอร์ 5(15) ให้อ่านเฉพาะเลขก่อนจุดทศนิยม ไม่ต้องอ่านเลขหลังจุด (ช่องสีแดงหรือหลักสุดท้าย)','- ถ้าเป็นมิเตอร์ 15(45) หรือ 5(100) ให้อ่านเลขครบทุกหลักรวมหลังจุด'];
+  return ['อ่านรูปมิเตอร์ไฟฟ้านี้ แล้วตอบเฉพาะ 3 บรรทัดตามรูปแบบนี้ ห้ามอธิบายเพิ่ม','kWh: <เลขหน่วยที่หน้าปัด>','PEA: <เลข PEA บนป้ายหรือสติกเกอร์ของมิเตอร์ ตัวเลขล้วน ไม่มีช่องว่าง>','ประเภท: '+(r||'<5(15) หรือ 15(45) หรือ 5(100) ตามที่พิมพ์บนหน้ามิเตอร์>'),'','กฎการอ่านหน่วย:',...rule,'- อ่านทีละหลักอย่างระมัดระวัง ระวังเลขที่หน้าตาคล้ายกัน 0/8, 1/7, 3/8, 5/6, 2/7','- ห้ามนำเลขอื่นมาปน เช่น เลขเครื่อง วันที่ แรงดันไฟ ความถี่','- ถ้าหลักไหนมองไม่ชัด ให้ตอบว่า “ไม่ชัด” ห้ามเดา'].join('\n')}
+$('#focp').onclick=async()=>{
+  const t=folaxPrompt(FK||'before');
+  try{await navigator.clipboard.writeText(t);toast('คัดลอกคำสั่งแล้ว นำไปวางในแชท Folax');return}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();
+  if(ok)toast('คัดลอกคำสั่งแล้ว นำไปวางในแชท Folax');else{$('#fot').value=t;toast('คัดลอกอัตโนมัติไม่ได้ ใส่คำสั่งไว้ในช่องด้านล่างแล้ว กดค้างเพื่อคัดลอกเอง')}};
 $('#fox').onclick=()=>{$('#fo').hidden=true};
 $('#fopa').onclick=async()=>{try{$('#fot').value=await navigator.clipboard.readText()}catch(e){toast('อ่านคลิปบอร์ดไม่ได้ กดค้างในช่องแล้ววางเอง')}};
 $('#fosh').onclick=async()=>{const s=S[FK];if(!s||!s.img)return;
