@@ -93,10 +93,8 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 #fl{overflow:auto;display:grid;gap:6px;align-content:start;color:var(--mute)}
 #fl button{text-align:left;background:var(--tint);color:var(--ink);border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
 .nf{display:flex;gap:8px}.nf input{flex:1}
-.gk{margin-bottom:16px}.gk summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:1.05rem}.gkb{display:grid;gap:10px;margin-top:12px}
+.gk{margin-bottom:16px}.gk summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:1.05rem}.gkb{display:grid;gap:10px;margin-top:12px}.gkb[hidden]{display:none}
 select{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}select:focus{border-color:var(--pea);outline:0}
-.alt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--mute)}.alt:empty{display:none}.alt button{font:inherit;font-size:.85rem;border:1px solid var(--pea);background:var(--card);color:var(--pea);border-radius:99px;padding:3px 12px;min-height:32px;cursor:pointer}
-input.warn{border-color:#d98a00;background:rgba(217,138,0,.1)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -129,7 +127,9 @@ input.warn{border-color:#d98a00;background:rgba(217,138,0,.1)}
 
 <main>
   <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
-  <details class="card gk" id="gk"><summary><b>AI อ่านเลข</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span></summary><div class="gkb"><label class="f">โหมดอ่านเลข<select id="gme"><option value="auto">อัตโนมัติ (Gemini ก่อน ถ้าเต็มโควตา/ใช้ไม่ได้ สลับเป็น OCR ในเครื่อง)</option><option value="local">OCR ในเครื่องอย่างเดียว (ฟรี ไม่จำกัด ไม่ต้องใช้คีย์)</option><option value="gemini">Gemini อย่างเดียว</option></select></label><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น (โหมด OCR ในเครื่องไม่ส่งรูปออกไปไหน)</p></div></details>
+  <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span></summary><div class="gkb"><label class="f">ผู้ให้บริการ AI<select id="gpv"><option value="gemini">Gemini</option><option value="custom">ia.gratis หรือบริการอื่น (OpenAI-compatible)</option></select></label>
+<div id="cust" class="gkb" hidden><label class="f">API Base URL<input type="text" id="cui" placeholder="https://.../v1" autocomplete="off" spellcheck="false"></label><label class="f">API Key<input type="password" id="cki" autocomplete="off" spellcheck="false"></label><label class="f">ชื่อโมเดล (ต้องรองรับรูปภาพ)<input type="text" id="cmi" autocomplete="off" spellcheck="false"></label><p class="note">ใส่ URL และคีย์จากหน้า API ของผู้ให้บริการ ใช้ได้เฉพาะบริการที่รองรับรูปแบบ /chat/completions และอนุญาตให้เว็บเรียกจากเบราว์เซอร์ได้</p></div>
+<div id="gem" class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label></div><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
   <div class="grid" id="grid"></div>
 
   <div class="actions">
@@ -182,7 +182,6 @@ document.fonts&&document.fonts.load("600 20px Sarabun");
   <div class="two"><label class="f">เลข PEA<input type="text" id="n_${k}" placeholder="เลข PEA" autocomplete="off"></label><label class="f">เลขหน่วยมิเตอร์<input type="text" id="u_${k}" inputmode="decimal" placeholder="kWh" autocomplete="off"></label></div>
   <label class="f">ประเภทมิเตอร์ (แอมป์)<select id="r_${k}"><option value="">อัตโนมัติ (ให้ AI อ่าน)</option><option value="5(15)">5(15) ไม่อ่านเลขหลังจุด</option><option value="15(45)">15(45) อ่านเลขครบ</option><option value="5(100)">5(100) อ่านเลขครบ</option></select></label>
   <div class="aib"><button class="btn sm sec" id="ar_${k}" disabled>อ่านเลขด้วย AI</button><span id="ai_${k}"></span></div>
-  <div class="alt" id="alt_${k}"></div>
   <div class="pos"><svg width="18" height="18"><use href="#pin"/></svg><span id="p_${k}">ยังไม่มีพิกัด</span></div>
 </section>`));
 
@@ -200,19 +199,19 @@ $("#rg").onclick=async()=>{const p=await getPos();toast(p?"อนุญาตต
 $("#rc").onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});s.getTracks().forEach(t=>t.stop());chip("cam","granted");toast("อนุญาตกล้องแล้ว")}catch(e){chip("cam","denied");toast("เปิดกล้องไม่ได้ ตรวจสอบสิทธิ์กล้องในเบราว์เซอร์")}};
 
 async function openCam(k){
-  cur=k;if(engM()==="local"||(engM()==="auto"&&!gkey()&&!(AIOK&&SMP)))tw().catch(()=>{});$("#camTitle").textContent="ถ่ายรูป"+L[k];$("#cam").hidden=false;$("#camErr").hidden=true;$("#shoot").disabled=true;pp=getPos();
+  cur=k;$("#camTitle").textContent="ถ่ายรูป"+L[k];$("#cam").hidden=false;$("#camErr").hidden=true;$("#shoot").disabled=true;pp=getPos();
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440},focusMode:{ideal:"continuous"}},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
     const v=$("#vid");v.srcObject=stream;await v.play();chip("cam","granted");$("#shoot").disabled=false;
   }catch(e){chip("cam","denied");$("#camErr").hidden=false}
 }
 function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#vid").srcObject=null;$("#cam").hidden=true}
-function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;{$('#n_'+k).value='';$('#u_'+k).value='';$('#r_'+k).value=''}$('#alt_'+k).replaceChildren();render(k);readAI(k,true);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
+function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;if(gkey()||(AIOK&&SMP)){$('#n_'+k).value='';$('#u_'+k).value='';$('#r_'+k).value=''}render(k);readAI(k,true);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
 $("#shoot").onclick=()=>{const v=$("#vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const k=cur;closeCam();take(k,c)};
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const k=cur;closeCam();
   try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);take(k,c)}catch(x){toast("อ่านไฟล์ภาพไม่ได้")}};
 $("#close").onclick=closeCam;
-["before","after"].forEach(k=>{$("#b_"+k).onclick=()=>openCam(k);$("#ar_"+k).onclick=()=>readAI(k,true);$("#n_"+k).oninput=$("#u_"+k).oninput=function(){this.classList.remove("warn");S[k].img&&render(k)};$("#r_"+k).onchange=()=>{const u=$("#u_"+k);u.value=applyRule($("#r_"+k).value,u.value);S[k].img&&render(k)}});
+["before","after"].forEach(k=>{$("#b_"+k).onclick=()=>openCam(k);$("#ar_"+k).onclick=()=>readAI(k,true);$("#n_"+k).oninput=$("#u_"+k).oninput=()=>S[k].img&&render(k);$("#r_"+k).onchange=()=>{const u=$("#u_"+k);u.value=applyRule($("#r_"+k).value,u.value);S[k].img&&render(k)}});
 
 const fmt=d=>d.toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"medium"});
 function paint(k,c){
@@ -231,7 +230,7 @@ function paint(k,c){
 function render(k){
   const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
   $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
-  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has;
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!(AIOK||gkey());
   if(!has)p.textContent="ยังไม่มีพิกัด";
   else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
   else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
@@ -281,7 +280,7 @@ $("#drive").onclick=async()=>{
     try{await navigator.share({files:list,title:"PEA ภาพก่อนทำ-หลังทำ"});commit(parseInt(list[list.length-1].name));showOk(list.map(f=>f.name));return}catch(e){if(e.name==="AbortError")return}}
   toast("เครื่องนี้แชร์ไฟล์ไม่ได้ ให้กดบันทึก PNG แล้วอัปโหลดผ่านปุ่มเปิด Google Drive");
 };
-$("#reset").onclick=()=>{["before","after"].forEach(k=>{S[k]={};$("#n_"+k).value="";$("#u_"+k).value="";$("#r_"+k).value="";$("#ai_"+k).textContent="";$("#alt_"+k).replaceChildren();$("#n_"+k).classList.remove("warn");$("#u_"+k).classList.remove("warn");render(k)});toast("ล้างข้อมูลแล้ว")};
+$("#reset").onclick=()=>{["before","after"].forEach(k=>{S[k]={};$("#n_"+k).value="";$("#u_"+k).value="";$("#r_"+k).value="";$("#ai_"+k).textContent="";render(k)});toast("ล้างข้อมูลแล้ว")};
 
 function showOk(names){const l=$("#okl");l.replaceChildren(...names.map(n=>{const li=document.createElement("li");li.textContent=n;return li}));$("#ok").hidden=false;$("#oknew").focus()}
 $("#okclose").onclick=()=>{$("#ok").hidden=true};
@@ -324,82 +323,26 @@ async function gdUpload(){
   }catch(e){gdErr(e)}
   return true;
 }
-const CF0={'0':'8DOQ','1':'7IL','2':'7Z','3':'85','4':'9','5':'6S3','6':'58G','7':'1','8':'036B','9':'4','O':'0D','I':'1','L':'1','B':'8','S':'5','Z':'2','G':'6','D':'0','Q':'0'};
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pct=p=>Math.round(p*100)+'%';
-const shapeOf=s=>s.replace(/[0-9]/g,'9').replace(/[A-Z]/g,'A');
-const domShape=len=>{const c={};LR.known.forEach(x=>{if(x.length===len){const s=shapeOf(x);c[s]=(c[s]||0)+1}});const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>=2?e[0]:''};
-const addP=(m,k,p)=>{if(k&&p>0)m.set(k,(m.get(k)||0)+p)};
-function cfw(ch,digOnly){const m={};for(const c of CF0[ch]||'')m[c]=1;for(const q in LR.cf)if(q[0]===ch)m[q[1]]=(m[q[1]]||0)+3*LR.cf[q];if(digOnly)for(const c in m)if(!/[0-9]/.test(c))delete m[c];return m}
-function unitStats(rt){const a=(LR.units||[]).filter(x=>!rt||x.r===rt),c={};a.forEach(x=>{const q=x.ip+'|'+x.fp;c[q]=(c[q]||0)+1});return{a,c}}
-function unitMode(rt){const{a,c}=unitStats(rt);if(a.length<4)return null;const e=Object.entries(c).sort((p,q)=>q[1]-p[1])[0];if(e[1]/a.length<.6)return null;const[i,f]=e[0].split('|');return{ip:+i,fp:+f}}
-function peaPrior(){const kn=LR.known;if(kn.length<3)return()=>1;const sh={};kn.forEach(x=>{const s=shapeOf(x);sh[s]=(sh[s]||0)+1});const K=Object.keys(sh).length;
-  return c=>{let p=Math.sqrt(((sh[shapeOf(c)]||0)+.3)/(kn.length+.3*(K+1)));if(kn.includes(c))p*=1.8;return p}}
-function unitPrior(rt){const{a,c}=unitStats(rt);if(a.length<4)return()=>1;const K=Object.keys(c).length;
-  return u=>{const[i,f='']=u.split('.');return Math.sqrt(((c[i.length+'|'+f.length]||0)+.3)/(a.length+.3*(K+1)))}}
-/* แปลงผลที่ AI อ่านเป็นชุดความน่าจะเป็นของ "ค่าที่เป็นไปได้" */
-function candDist(o,kind,rt){
-  if(typeof o==='string')o={v:o,c:.7};if(!o||o.v==null)return null;
-  const pea=kind==='pea',clean=pea?cleanPea:cleanUnit,v=clean(o.v);if(!v)return null;
-  const c=clamp(+o.c||.7,.05,.99),n=v.length,re=pea?/[0-9A-Za-z-]/:/[0-9.]/;
-  let dc=[];[...dig(o.v)].forEach((ch,i)=>{if(re.test(ch))dc.push(+(o.dc||[])[i])});
-  if(dc.length!==n||dc.some(x=>!(x>0)))dc=Array(n).fill(Math.pow(c,1/n));
-  dc=dc.map(x=>clamp(x>1?x/100:x,.05,.995));
-  const pv=clamp(Math.sqrt(dc.reduce((a,b)=>a*b,1)*c),.02,.99),m=new Map(),left=1-pv;
-  addP(m,v,pv);
-  /* ตัวที่ AI ไม่มั่นใจ: ลองสลับด้วยคู่ตัวอักษรที่หน้าตาคล้ายกัน (ค่าตั้งต้น + คู่ที่เคยอ่านผิดจริง) */
-  [...dc.keys()].filter(i=>dc[i]<.93&&v[i]!=='.'&&v[i]!=='-').sort((a,b)=>dc[a]-dc[b]).slice(0,3).forEach(i=>{
-    const w=cfw(v[i],!pea),W=Object.values(w).reduce((a,b)=>a+b,0);if(!W)return;
-    for(const a in w)addP(m,v.slice(0,i)+a+v.slice(i+1),.6*pv/dc[i]*(1-dc[i])*w[a]/W)});
-  (Array.isArray(o.alts)?o.alts:[]).slice(0,3).forEach((a,j)=>addP(m,clean(a),left*.25*Math.pow(.5,j)));
-  if(pea){
-    const sh=domShape(n);
-    if(sh&&shapeOf(v)!==sh){let t='';for(let i=0;i<n;i++){let r=v[i];if(shapeOf(r)!==sh[i]){const w=cfw(r,sh[i]==='9');r=Object.keys(w).find(x=>shapeOf(x)===sh[i]);if(!r){t='';break}}t+=r}addP(m,t,left*.3)}
-    LR.known.forEach(y=>{if(y.length===n&&y!==v&&ed1(y,v)){const i=[...v].findIndex((ch,j)=>ch!==y[j]);if(dc[i]<.97)addP(m,y,(1-dc[i])*.5)}});
-  }else{const u=unitMode(rt);if(u&&u.fp&&!v.includes('.')&&n===u.ip+u.fp)addP(m,v.slice(0,u.ip)+'.'+v.slice(u.ip),left*.3)}
-  const r=new Map();m.forEach((p,k)=>addP(r,pea?k:applyRule(rt,k),p));return r}
-/* รวมหลายรอบอ่าน + ความรู้เดิม (prior) แล้วนอร์มัลไลซ์ */
-function fuse(ds,prior){ds=ds.filter(Boolean);if(!ds.length)return null;const ks=new Set();ds.forEach(d=>d.forEach((_,k)=>ks.add(k)));let t=0;
-  const r=[...ks].map(k=>{let p=prior(k);ds.forEach(d=>p*=d.get(k)||.01);t+=p;return{v:k,p}});r.forEach(x=>x.p/=t);return r.sort((a,b)=>b.p-a.p)}
-function resolve(os,rt){
-  const P=fuse(os.map(o=>candDist(o&&o.pea,'pea',rt)),peaPrior()),U=fuse(os.map(o=>candDist(o&&o.unit,'unit',rt)),unitPrior(rt)),a=r=>r?r.slice(1,4).filter(x=>x.p>.05).map(x=>x.v):[];
-  return{rt,n:os.length,pea:P?P[0].v:'',pp:P?P[0].p:0,pa:a(P),unit:U?U[0].v:'',up:U?U[0].p:0,ua:a(U),low:!P||!U||P[0].p<.9||U[0].p<.9}}
-const jpeg=(im,max,q,boost)=>new Promise(r=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';if(boost)x.filter='contrast(1.2)';x.drawImage(im,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',q)});
-function blurry(img){try{const w=320,h=Math.round(img.height*w/img.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];let s=0,q=0,n=0;for(let y=1;y<h-1;y++)for(let i=y*w+1;i<y*w+w-1;i++){const l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s+=l;q+=l*l;n++}return q/n-(s/n)**2<40}catch(e){return false}}
-function altChips(k,R){const box=$('#alt_'+k);box.replaceChildren();
-  [['n','PEA ',R.pa],['u','หน่วย ',R.ua]].forEach(([i,t,arr])=>arr.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=t+v;b.onclick=()=>{const el=$('#'+i+'_'+k);el.value=v;el.dispatchEvent(new Event('input'))};box.append(b)}));
-  if(box.childNodes.length)box.prepend(Object.assign(document.createElement('span'),{textContent:'ตัวเลือกอื่น:'}))}
-function showAI(k,s,R,force,fin){
-  const st=$('#ai_'+k),n=$('#n_'+k),u=$('#u_'+k),w=s.w;
-  const put=(el,key,v)=>{if(!v)return;const cur=el.value.trim();if(fin?(!cur||cur===w[key]):(force||!cur)){el.value=v;w[key]=v}};
-  put(n,'pea',R.pea);put(u,'unit',R.unit);
-  const weak=Math.min(R.pea?R.pp:1,R.unit?R.up:1)<.8;
-  n.classList.toggle('warn',!!R.pea&&R.pp<.8&&n.value.trim()===R.pea);u.classList.toggle('warn',!!R.unit&&R.up<.8&&u.value.trim()===R.unit);
-  s.ai={pea:R.pea,unit:R.unit};altChips(k,R);
-  const bits=[R.pea?'PEA '+pct(R.pp):'',R.unit?'หน่วย '+pct(R.up):''].filter(Boolean).join(' · ');
-  let t;
-  if(!fin&&R.low)t=(R.pea||R.unit?lastEng+' อ่านเบื้องต้น ('+bits+') ':'')+'กำลังตรวจซ้ำให้แม่นขึ้น...';
-  else if(!R.pea&&!R.unit)t='AI ไม่พบเลขในภาพ กรอกเองได้'+(s.blur?' (ภาพอาจเบลอ ลองถ่ายใหม่)':'');
-  else t=lastEng+' อ่านเลขแล้ว ('+bits+')'+(R.n>1?' ตรวจหลายแหล่ง':'')+(weak?' ⚠ มั่นใจไม่มาก ตรวจก่อนบันทึก'+(s.blur?' (ภาพอาจเบลอ)':''):' ตรวจสอบก่อนบันทึก')+nearMsg(R.pea)+(R.rt?' | มิเตอร์ '+R.rt+(R.rt==='5(15)'?' (ไม่อ่านเลขหลังจุด)':''):'');
-  st.textContent=t;render(k)}
 async function readAI(k,force){
   const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
-  const run=s.run=(s.run||0)+1,live=()=>S[k]===s&&s.run===run;s.w={};LASTTD=false;s.blur=blurry(s.img);
-  st.textContent='AI กำลังอ่านเลข...';$('#alt_'+k).replaceChildren();
+  if(!gkey()&&(!AIOK||!SMP)){st.textContent='ยังไม่ได้ใส่ Gemini API Key กรอกเลขเองได้';return}
+  st.textContent='AI กำลังอ่านเลข...';
   try{
-    /* รอบ 1: ภาพย่อ 1280px ส่งเร็ว แสดงผลทันที */
-    const o1=await extract(await jpeg(s.img,1280,.85),k,1);if(!live())return;
-    const ru=normRating($('#r_'+k).value),rt=ru||[].concat(o1).map(o=>normRating(o&&o.rating)).find(Boolean)||'';
-    if(rt&&!ru)$('#r_'+k).value=rt;
-    let R=resolve([].concat(o1),rt);showAI(k,s,R,force,false);
-    /* รอบ 2: ตรวจซ้ำเฉพาะเมื่อความน่าจะเป็นต่ำกว่า 90% (ภาพละเอียดขึ้น+คอนทราสต์) แล้วรวมผล */
-    if(R.low){
-      try{const o2=await extract(await jpeg(s.img,2000,.92,true),k,2);if(!live())return;R=resolve([].concat(o1,o2),rt)}catch(e){}
-      showAI(k,s,R,force,true)}
-  }catch(e){if(live())st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':(e&&e.msg)||'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
+    const b=await jpg(s.img,1280);
+    const o=await smart(b,k);
+    const rt=normRating($('#r_'+k).value)||normRating(o&&o.rating),pe=cleanPea(o&&o.pea),un=applyRule(rt,cleanUnit(o&&o.unit));
+    if(S[k]!==s)return;s.ai={pea:pe,unit:un};if(rt&&!$('#r_'+k).value)$('#r_'+k).value=rt;
+    if(pe&&(force||!$('#n_'+k).value.trim()))$('#n_'+k).value=pe;
+    if(un&&(force||!$('#u_'+k).value.trim()))$('#u_'+k).value=un;
+    st.textContent=(pe||un)?lastEng+' อ่านเลขแล้ว ตรวจสอบก่อนบันทึก'+nearMsg(pe)+(o._note||'')+(rt?' | มิเตอร์ '+rt+(rt==='5(15)'?' (ไม่อ่านเลขหลังจุด)':''):''):'AI ไม่พบเลขในภาพ กรอกเองได้';
+    const nk=nearOf(pe);if(nk){const bt=document.createElement('button');bt.className='btn sm sec';bt.textContent='ใช้ '+nk;bt.onclick=()=>{$('#n_'+k).value=nk;render(k);bt.remove()};st.append(' ',bt)}
+    render(k);
+  }catch(e){st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':(e&&e.msg)||'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
 }
 let lastEng='AI';
-const LK='pea_learn';let LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[],cf:{}};
-try{const j=JSON.parse(localStorage.getItem(LK));if(j&&j.ex&&j.known)LR=j}catch(e){}LR.units=LR.units||[];LR.cf=LR.cf||{};
+const LK='pea_learn';let LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[]};
+try{const j=JSON.parse(localStorage.getItem(LK));if(j&&j.ex&&j.known)LR=j}catch(e){}
+LR.units=LR.units||[];
 const lsave=()=>{try{localStorage.setItem(LK,JSON.stringify(LR))}catch(e){if(LR.ex.length){LR.ex.shift();lsave()}}};
 const dig=s=>String(s==null?'':s).replace(/[๐-๙]/g,c=>String.fromCharCode(c.charCodeAt(0)-3616));
 const cleanPea=v=>dig(v).replace(/[^0-9A-Za-z-]/g,'').toUpperCase();
@@ -407,109 +350,111 @@ const cleanUnit=v=>dig(v).replace(/[^0-9.]/g,'');
 const normRating=v=>{const m=dig(v).match(/(\d+)\D+(\d+)/);const r=m?m[1]+'('+m[2]+')':'';return ['5(15)','15(45)','5(100)'].includes(r)?r:''};
 const applyRule=(r,u)=>r==='5(15)'?String(u).split('.')[0]:u;
 const ed1=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return d===1};
-const nearMsg=p=>{const x=p&&!LR.known.includes(p)?LR.known.find(y=>ed1(y,p)):'';return x?' (ใกล้เคียงเลขที่เคยบันทึก: '+x+')':''};
-function buildPrompt(k,pass){
-  let p='Read ONE Thai PEA electricity meter photo. Extract ONLY: pea = the PEA equipment number on the label or sticker; unit = the kWh register reading, digits exactly as shown (keep leading zeros; put "." only where the register marks the decimal digit, usually red or boxed); rating = the faceplate current rating, exactly "5(15)", "15(45)" or "5(100)" (null if none). Ignore serial numbers, dates, constants, brand, voltage and all other text. Rule by rating: 5(15) = whole-number digits only, ignore every digit after the decimal point; 15(45) and 5(100) = all digits. Beware look-alikes (0/8/6, 1/7, 3/8, 5/6, 4/9, O/0, I/1, B/8, S/5). For a rolling drum digit half-way between two numbers take the digit fully aligned in the window, or lower its confidence. Return ONLY JSON: {"rating":string|null,"pea":{"v":string|null,"c":0-1,"dc":[confidence of each character of v],"alts":[up to 3 other plausible full readings, most likely first]},"unit":{same shape as pea}}. Confidence must be honest: below 0.6 whenever any character is blurry, glared or ambiguous. Never guess; use null if not visible.';
-  if(pass===2)p+=' This is a verification pass: read every character separately, left to right, and double-check each look-alike before answering.';
-  const c={};LR.known.forEach(x=>{const s=shapeOf(x);c[s]=(c[s]||0)+1});const m=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
-  if(m&&LR.known.length>=3&&m[1]/LR.known.length>=.5)p+=' PEA numbers confirmed earlier mostly follow the pattern '+m[0]+' (9=digit, A=letter), e.g. '+LR.known.slice(-3).join(', ')+'.';
+const CF=['08','17','38','56','27','69','04','5S','0O','1I','8B','2Z'];
+const sub=(a,b)=>a===b?0:(CF.includes(a+b)||CF.includes(b+a))?.4:1;
+const wd=(a,b)=>{if(a.length!==b.length)return 9;let d=0;for(let i=0;i<a.length;i++)d+=sub(a[i],b[i]);return d};
+const nearOf=p=>{if(!p||LR.known.includes(p))return'';const z=LR.known.map(y=>[y,wd(y,p)]).filter(q=>q[1]<=1).sort((a,b)=>a[1]-b[1])[0];return z?z[0]:''};
+const nearMsg=p=>{const x=nearOf(p);return x?' (ใกล้เคียงเลขที่เคยบันทึก: '+x+')':''};
+const jpg=(c,m)=>{const r=Math.min(1,m/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.round(c.width*r);o.height=Math.round(c.height*r);o.getContext('2d').drawImage(c,0,0,o.width,o.height);return new Promise(res=>o.toBlob(res,'image/jpeg',.85))};
+const mode=a=>{const c={};a.forEach(v=>c[v]=(c[v]||0)+1);const e=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];return e?+e[0]:0};
+function plaus(pe,un,rt,x){
+  const th=[],en=[],add=(t,e)=>{th.push(t);en.push(e)},K=LR.known;
+  if(!pe)add('ไม่พบเลข PEA','no PEA number found');
+  else if(K.length>=5){
+    const m=mode(K.map(y=>y.length));
+    if(pe.length!==m)add('เลข PEA ควรมี '+m+' หลัก','PEA numbers normally have '+m+' characters');
+    if(K.filter(y=>/^\d+$/.test(y)).length/K.length>.8&&!/^\d+$/.test(pe))add('เลข PEA ปกติเป็นตัวเลขล้วน','PEA numbers are normally digits only');
+  }
+  if(!un)add('ไม่พบเลขหน่วย','no kWh reading found');
+  else{const h=LR.units.filter(y=>y.r===rt&&y.v);
+    if(h.length>=5){const m=mode(h.map(y=>y.v.split('.')[0].length));
+      if(un.split('.')[0].length!==m)add('มิเตอร์ประเภทนี้มักแสดงเลข '+m+' หลัก','meters of this type usually show '+m+' integer digits (keep leading zeros)')}}
+  const cf=Math.min(x&&x.pea_conf!=null?+x.pea_conf:1,x&&x.unit_conf!=null?+x.unit_conf:1);
+  if(cf<.75)add('AI ไม่มั่นใจ ('+Math.round(cf*100)+'%)','low confidence');
+  return{bad:th.length,th,en}}
+async function smart(b,k){
+  const sel=normRating($('#r_'+k).value);
+  const ev=x=>{const rt=sel||normRating(x&&x.rating);return plaus(cleanPea(x&&x.pea),applyRule(rt,cleanUnit(x&&x.unit)),rt,x)};
+  let o=await extract(b,k),e=ev(o);
+  if(e.bad&&(o.pea_alt||o.unit_alt)){const a={...o,pea:o.pea_alt||o.pea,unit:o.unit_alt||o.unit},e2=ev(a);if(e2.bad<e.bad){o=a;e=e2}}
+  if(e.bad){
+    try{const o2=await extract(b,k,'Your previous answer was '+JSON.stringify({pea:o.pea,unit:o.unit,rating:o.rating})+' but it looks implausible: '+e.en.join('; ')+'. Look again carefully, digit by digit.'),e2=ev(o2);if(e2.bad<=e.bad){o=o2;e=e2}}catch(x){}
+  }
+  o._note=e.th.length?' | โปรดตรวจ: '+e.th.join(', '):'';
+  return o}
+function buildPrompt(k){
+  let p='Read ONE electricity meter photo (Thailand, PEA). Extract ONLY two values and ignore everything else (serial numbers, dates, multipliers, brand, voltage, any other text). pea = the PEA equipment number on the meter label or sticker. unit = the energy reading (kWh) shown on the register, digits only. rating = the current rating printed on the meter faceplate, exactly one of "5(15)", "15(45)" or "5(100)" (null if none of these). Rule by rating: for 5(15) read ONLY the whole-number digits before the decimal point and ignore every digit after the point (the red or last decimal digit); for 15(45) and 5(100) read ALL digits shown, with a decimal point where the meter marks one. Return ONLY a JSON object {"pea": string or null, "unit": string or null, "rating": string or null, "pea_alt": string or null, "unit_alt": string or null, "pea_conf": number, "unit_conf": number}. *_conf is your probability from 0 to 1 that the value is exactly right. *_alt is your second most likely reading when any digit is ambiguous, else null. Read digit by digit and beware of look-alike digits (0/8, 1/7, 3/8, 5/6, 2/7). On a drum register, if a wheel sits between two digits, take the digit that is fully visible. Use null if not clearly visible. Never guess.';
+  const c={};LR.known.forEach(x=>c[x.length]=(c[x.length]||0)+1);const m=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(m&&LR.known.length>=3)p+=' PEA numbers confirmed earlier usually have '+m[0]+' characters (examples: '+LR.known.slice(-3).join(', ')+').';
   const f=LR.fixes.slice(-8).map(x=>x.f+': AI read '+JSON.stringify(x.a)+' but the correct value was '+JSON.stringify(x.c));
   if(f.length)p+=' Past mistakes to avoid: '+f.join('; ')+'.';
   const rr=k&&normRating($('#r_'+k).value);if(rr)p+=' The meter rating is '+rr+'; apply the rule for that rating.';
   return p}
-function shots(prompt){const ex=LR.ex.slice(-2);if(!ex.length)return[{text:prompt}];
-  const o=[{text:prompt+' Solved examples follow: each image is followed by its correct values.'}];
-  ex.forEach(e=>o.push({inline_data:{mime_type:'image/jpeg',data:e.img.split(',')[1]}},{text:'Correct values: pea='+JSON.stringify(e.pea||null)+', unit='+JSON.stringify(e.unit||null)}));
-  o.push({text:'Now read the next photo. Answer with the JSON schema above only.'});return o}
+function shots(prompt){const ex=LR.ex.slice(-3);if(!ex.length)return[{text:prompt}];
+  const o=[{text:prompt+' Solved examples follow: each image is followed by its correct answer.'}];
+  ex.forEach(e=>o.push({inline_data:{mime_type:'image/jpeg',data:e.img.split(',')[1]}},{text:'Correct answer: '+JSON.stringify({pea:e.pea||null,unit:e.unit||null})}));
+  o.push({text:'Now read the next photo. Answer with JSON only.'});return o}
 function lrShow(){const c=$('#lrs');c.textContent=LR.n?'เรียนรู้ '+LR.n+' ภาพ (แม่น '+Math.round((LR.n-LR.fix)*100/LR.n)+'%)':'เรียนรู้ 0 ภาพ'}
 function learn(k){
   const s=S[k];if(!s||!s.ai)return;
-  const rt=$('#r_'+k).value,pea=cleanPea($('#n_'+k).value),unit=applyRule(rt,cleanUnit($('#u_'+k).value));if(!pea&&!unit)return;
+  const pea=cleanPea($('#n_'+k).value),unit=cleanUnit($('#u_'+k).value);if(!pea&&!unit)return;
   const sig=pea+'|'+unit;if(s.lsig===sig)return;s.lsig=sig;
   const a=s.ai,badP=a.pea!==pea,badU=a.unit!==unit;LR.n++;
-  const lc=(x,y)=>{if(x&&y&&x.length===y.length)for(let i=0;i<x.length;i++)if(x[i]!==y[i]){const q=x[i]+y[i];LR.cf[q]=Math.min(20,(LR.cf[q]||0)+1)}};
   if(badP||badU){LR.fix++;
-    if(badP&&pea){LR.fixes.push({f:'PEA number',a:a.pea,c:pea});lc(a.pea,pea)}
-    if(badU&&unit){LR.fixes.push({f:'kWh reading',a:a.unit,c:unit});lc(a.unit,unit)}
+    if(badP&&pea)LR.fixes.push({f:'PEA number',a:a.pea,c:pea});
+    if(badU&&unit)LR.fixes.push({f:'kWh reading',a:a.unit,c:unit});
     LR.fixes=LR.fixes.slice(-20);
     try{const c=document.createElement('canvas'),r=Math.min(1,640/Math.max(s.img.width,s.img.height));c.width=Math.round(s.img.width*r);c.height=Math.round(s.img.height*r);c.getContext('2d').drawImage(s.img,0,0,c.width,c.height);LR.ex.push({img:c.toDataURL('image/jpeg',.7),pea,unit});LR.ex=LR.ex.slice(-6)}catch(e){}}
-  if(unit){const[i,f='']=unit.split('.');LR.units.push({r:rt,ip:i.length,fp:f.length});LR.units=LR.units.slice(-150)}
   if(pea&&!LR.known.includes(pea)){LR.known.push(pea);LR.known=LR.known.slice(-300)}
+  if(unit){LR.units.push({r:$('#r_'+k).value,v:unit});LR.units=LR.units.slice(-300)}
   lsave();lrShow()}
-$('#lrc').onclick=()=>{LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[],cf:{}};lsave();lrShow();toast('ล้างข้อมูลที่เรียนรู้แล้ว')};lrShow();
+$('#lrc').onclick=()=>{LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[]};lsave();lrShow();toast('ล้างข้อมูลที่เรียนรู้แล้ว')};lrShow();
 const lsg=k=>{try{return(localStorage.getItem(k)||'').trim()}catch(e){return''}};
-const gkey=()=>lsg('pea_gkey'),gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
-const engM=()=>lsg('pea_engine')||'auto';let COOL=0;
-/* ===== OCR ในเครื่อง (Tesseract.js) ฟรี ไม่จำกัดจำนวนครั้ง ===== */
-const loadJs=u=>new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej({msg:'โหลด OCR ในเครื่องไม่ได้ (ต้องต่ออินเทอร์เน็ตครั้งแรก หรือหน้านี้ถูกจำกัดการโหลดสคริปต์ภายนอก) กรอกเลขเองได้'});document.head.append(s)});
-let TWP=null;
-function tw(note){return TWP||(TWP=(async()=>{note&&note();await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');const w=await Tesseract.createWorker('eng',1);await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789.()-ABCDEFGHIJKLMNOPQRSTUVWXYZ'});return w})().catch(e=>{TWP=null;throw e&&e.msg?e:{msg:'เริ่ม OCR ในเครื่องไม่สำเร็จ กรอกเลขเองได้'}}))}
-function ocrCanvas(img,pass){
-  const k=Math.min(2,(pass===2?2400:1600)/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
-  const im=x.getImageData(0,0,c.width,c.height),d=im.data,n=c.width*c.height,g=new Uint8Array(n),h=new Array(256).fill(0);
-  for(let i=0;i<n;i++){const v=Math.round(.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2]);g[i]=v;h[v]++}
-  let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<n*.02)lo++;a=0;while(hi>0&&(a+=h[hi])<n*.02)hi--;
-  let th=-1;
-  if(pass===2){let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sb=0,wb=0,mx=0;for(let i=0;i<256;i++){wb+=h[i];const wf=n-wb;if(!wb)continue;if(!wf)break;sb+=i*h[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)**2;if(v>mx){mx=v;th=i}}}
-  const sc=255/Math.max(1,hi-lo);
-  for(let i=0;i<n;i++){const v=th>=0?(g[i]>th?255:0):clamp((g[i]-lo)*sc,0,255);d[i*4]=d[i*4+1]=d[i*4+2]=v}
-  x.putImageData(im,0,0);return c}
-/* เลือกเลข PEA / เลขหน่วย จากคำที่ OCR เจอ แล้วส่งเข้าระบบความน่าจะเป็นเดิม */
-function pickLocal(words,text){
-  const W=words.map((w,i)=>({t:dig(w.text).toUpperCase().replace(/[^0-9A-Z.\-]/g,'').replace(/^\.+|\.+$/g,''),c:clamp((w.confidence||0)/100*.92,.05,.9),h:w.bbox?w.bbox.y1-w.bbox.y0:1,pv:/PEA/.test(dig((words[i-1]||{}).text||'').toUpperCase())})).filter(w=>w.t);
-  const U=W.filter(w=>/^\d{3,9}(\.\d{1,3})?$/.test(w.t)).sort((a,b)=>b.h*b.c-a.h*a.c),uo=U[0];
-  const P=W.filter(w=>w!==uo&&w.t.replace(/[^0-9A-Z]/g,'').length>=6&&/\d{4,}/.test(w.t)&&!w.t.includes('.')).map(w=>({...w,s:w.c*(1+(w.pv?1:0)+(LR.known.some(x=>shapeOf(x)===shapeOf(w.t))?1:0))})).sort((a,b)=>b.s-a.s);
-  const pack=a=>a.length?{v:a[0].t,c:a[0].c,alts:a.slice(1).filter(x=>x.t.length===a[0].t.length).slice(0,3).map(x=>x.t)}:null;
-  const m=dig(text).toUpperCase().match(/\b(5|15)\s*[\(\[]\s*(15|45|100)\s*[\)\]]/);
-  return{rating:m?m[1]+'('+m[2]+')':null,pea:pack(P),unit:pack(U)}}
-let LASTTD=false,TDX;
-/* AI อ่านข้อความที่มากับมือถือ/เบราว์เซอร์ (Shape Detection: TextDetector) ถ้าเครื่องรองรับ */
-async function tdRead(img){
-  if(TDX===false||!('TextDetector' in window))return null;
-  try{TDX=TDX||new TextDetector();const r=await TDX.detect(img),words=[];
-    r.forEach(b=>{const bb=b.boundingBox||{y:0,height:1};String(b.rawValue||'').split(/\s+/).forEach(t=>{if(t)words.push({text:t,confidence:85,bbox:{y0:bb.y,y1:bb.y+bb.height}})})});
-    return words.length?pickLocal(words,r.map(b=>b.rawValue).join(' ')):null}
-  catch(e){TDX=false;return null}}
-async function ocrLocal(img,pass,k){
-  const ts=tw(()=>{const e=$('#ai_'+k);if(e)e.textContent='กำลังโหลด OCR ในเครื่อง (ครั้งแรกประมาณ 10-15 MB)...'}).then(w=>w.recognize(ocrCanvas(img,pass))).then(r=>pickLocal(r.data.words||[],r.data.text||'')).catch(e=>({e}));
-  const td=pass===1?await tdRead(img):null,t=await ts,out=[];
-  if(td){out.push(td);LASTTD=true}if(!t.e)out.push(t);
-  if(!out.length)throw t.e;return out}
-async function extract(b,k,pass){
-  const m=engM(),remote=gkey()||(AIOK&&SMP);let fb=false;
-  if(m==='gemini'&&!remote)throw{msg:'ยังไม่ได้ใส่ Gemini API Key (หรือเปลี่ยนโหมดเป็นอัตโนมัติ/OCR ในเครื่อง)'};
-  if(m!=='local'&&remote&&!(m==='auto'&&Date.now()<COOL)){
-    try{return await extRemote(b,k,pass)}
-    catch(e){if(m==='gemini')throw e;if(e&&e.st===429)COOL=Date.now()+90000;fb=true}}
-  const o=await ocrLocal(S[k].img,pass,k);
-  lastEng=(fb||(m==='auto'&&remote)?'OCR ในเครื่อง (สำรอง)':'OCR ในเครื่อง')+(LASTTD?' + AI มือถือ':'');return o}
-let NOTH=false;
-async function extRemote(b,k,pass){
-  const key=gkey(),prompt=buildPrompt(k,pass);
+const prov=()=>lsg('pea_prov')==='custom'?'custom':'gemini';
+const cfg=()=>({u:lsg('pea_curl').replace(/\/+$/,''),k:lsg('pea_ckey'),m:lsg('pea_cmodel')});
+const gkey=()=>{if(prov()==='custom'){const c=cfg();return c.u&&c.k&&c.m?'custom':''}return lsg('pea_gkey')},gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
+async function customCall(b,prompt){
+  const c=cfg(),u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+  let r;
+  try{r=await fetch(c.u+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.k},body:JSON.stringify({model:c.m,temperature:0,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+btoa(bin)}}]}]})})}
+  catch(e){if(AIOK&&SMP){lastEng='AI (Claude สำรอง)';return SMP.json(prompt,{images:[b],modelTier:'quick'})}throw{msg:'เชื่อมต่อบริการ AI ไม่ได้ (ถูกบล็อก หรือ URL ไม่ถูกต้อง) กรอกเลขเองได้'}}
+  if(!r.ok)throw{msg:(r.status===401||r.status===403)?'คีย์ไม่ถูกต้องหรือไม่มีสิทธิ์ (รหัส '+r.status+')':r.status===404?'ไม่พบ URL หรือชื่อโมเดล ตรวจการตั้งค่า (รหัส 404)':r.status===429?'ใช้เกินโควตา รอสักครู่แล้วลองใหม่':'บริการ AI ตอบกลับผิดพลาด (รหัส '+r.status+')'};
+  const j=await r.json(),tx=String((((j.choices||[])[0]||{}).message||{}).content||''),m=tx.match(/\{[\s\S]*\}/);
+  if(!m)throw{msg:'AI ตอบกลับในรูปแบบที่อ่านไม่ได้'};
+  lastEng='AI ('+c.m+')';return JSON.parse(m[0])}
+async function extract(b,k,extra){
+  const key=gkey(),prompt=buildPrompt(k)+(extra?' '+extra:'');
+  if(key&&prov()==='custom')return customCall(b,prompt);
   if(key){
     try{
       const u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
-      const img={inline_data:{mime_type:'image/jpeg',data:btoa(bin)}},url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent';
-      const go=th=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[...shots(prompt),img]}],generationConfig:Object.assign({responseMimeType:'application/json',temperature:pass===2?.1:0,maxOutputTokens:4096},th?{thinkingConfig:{thinkingBudget:pass===2?1024:0}}:{})})});
-      let r=await go(!NOTH);if(r.status===400&&!NOTH){NOTH=true;r=await go(false)}
-      if(!r.ok){const t=r.status;throw{st:t,msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
-      const j=await r.json(),tx=(((j.candidates||[])[0]||{}).content||{}).parts,t=(tx||[]).map(p=>p.text||'').join(''),m=t.match(/\{[\s\S]*\}/);
-      lastEng='Gemini';return JSON.parse(m?m[0]:t);
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[...shots(prompt),{inline_data:{mime_type:'image/jpeg',data:btoa(bin)}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+      if(!r.ok){const t=r.status;throw{msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
+      const j=await r.json(),tx=(((j.candidates||[])[0]||{}).content||{}).parts;
+      lastEng='Gemini';return JSON.parse((tx||[]).map(p=>p.text||'').join('').replace(/```json|```/g,'').trim());
     }catch(e){
       if(!(e instanceof TypeError))throw e;
-      if(!(AIOK&&SMP))throw{msg:'เชื่อมต่อ Gemini ไม่ได้ (หน้านี้ถูกจำกัดการเรียกเว็บภายนอกหรือไม่มีอินเทอร์เน็ต) กรอกเองได้'};
+      if(!(AIOK&&SMP))throw{msg:'เชื่อมต่อ Gemini ไม่ได้ (หน้านี้ถูกจำกัดการเรียกเว็บภายนอกหรือไม่มีอินเทอร์เน็ต) กรอกเลขเองได้'};
     }
   }
   lastEng=key?'AI (Claude สำรอง)':'AI (Claude)';
   return SMP.json(prompt,{images:[b],modelTier:'quick'});
 }
 function gkShow(){const k=gkey(),c=$('#gks');c.className='chip'+(k?' ok':'');c.textContent=k?'ใช้คีย์ที่บันทึกไว้':'ยังไม่ได้ใส่คีย์';['before','after'].forEach(x=>S[x].img&&render(x))}
-$('#gki').value=gkey();$('#gmi').value=lsg('pea_gmodel');$('#gme').value=engM();$('#gme').onchange=()=>{try{localStorage.setItem('pea_engine',$('#gme').value)}catch(e){}toast('เปลี่ยนโหมดอ่านเลขแล้ว')};gkShow();
-$('#gksave').onclick=()=>{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}
+$('#gki').value=lsg('pea_gkey');$('#gmi').value=lsg('pea_gmodel');$('#gpv').value=prov();$('#cui').value=lsg('pea_curl');$('#cki').value=lsg('pea_ckey');$('#cmi').value=lsg('pea_cmodel');$('#gk').open=!gkey();
+const pvShow=()=>{const c=$('#gpv').value==='custom';$('#cust').hidden=!c;$('#gem').hidden=c};$('#gpv').onchange=pvShow;pvShow();gkShow();
+$('#gksave').onclick=()=>{
+  const p=$('#gpv').value;
+  try{
+    if(p==='custom'){const u=$('#cui').value.trim(),k=$('#cki').value.trim(),m=$('#cmi').value.trim();if(!u||!k||!m){toast('กรอก URL คีย์ และชื่อโมเดลให้ครบ');return}localStorage.setItem('pea_curl',u);localStorage.setItem('pea_ckey',k);localStorage.setItem('pea_cmodel',m)}
+    else{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}
+    localStorage.setItem('pea_prov',p);
+  }catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
+  $('#gk').open=false;gkShow();toast('บันทึกแล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
+const oldSave=()=>{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}
   try{localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
   $('#gk').open=false;gkShow();toast('บันทึกคีย์แล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
-$('#gkdel').onclick=()=>{try{localStorage.removeItem('pea_gkey')}catch(e){}$('#gki').value='';gkShow();toast('ลบคีย์แล้ว')};
+$('#gkdel').onclick=()=>{try{localStorage.removeItem('pea_gkey');localStorage.removeItem('pea_ckey')}catch(e){}$('#gki').value='';$('#cki').value='';gkShow();toast('ลบคีย์แล้ว')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#fp').hidden=true});
 (async()=>{
   if(!window.claude){gdShow(false);return}
