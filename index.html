@@ -93,6 +93,7 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 #fl{overflow:auto;display:grid;gap:6px;align-content:start;color:var(--mute)}
 #fl button{text-align:left;background:var(--tint);color:var(--ink);border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
 .nf{display:flex;gap:8px}.nf input{flex:1}
+.gk{margin-bottom:16px}.gk summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:1.05rem}.gkb{display:grid;gap:10px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -125,6 +126,7 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 
 <main>
   <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
+  <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span></summary><div class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
   <div class="grid" id="grid"></div>
 
   <div class="actions">
@@ -200,7 +202,7 @@ async function openCam(k){
   }catch(e){chip("cam","denied");$("#camErr").hidden=false}
 }
 function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#vid").srcObject=null;$("#cam").hidden=true}
-function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;render(k);readAI(k);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
+function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;if(gkey()||(AIOK&&SMP)){$('#n_'+k).value='';$('#u_'+k).value=''}render(k);readAI(k,true);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
 $("#shoot").onclick=()=>{const v=$("#vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const k=cur;closeCam();take(k,c)};
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const k=cur;closeCam();
   try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);take(k,c)}catch(x){toast("อ่านไฟล์ภาพไม่ได้")}};
@@ -224,7 +226,7 @@ function paint(k,c){
 function render(k){
   const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
   $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
-  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!AIOK;
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!(AIOK||gkey());
   if(!has)p.textContent="ยังไม่มีพิกัด";
   else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
   else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
@@ -318,19 +320,45 @@ async function gdUpload(){
 }
 async function readAI(k,force){
   const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
-  if(!AIOK||!SMP){st.textContent='AI ยังใช้ไม่ได้ในหน้านี้ กรอกเลขเองได้';return}
+  if(!gkey()&&(!AIOK||!SMP)){st.textContent='ยังไม่ได้ใส่ Gemini API Key กรอกเลขเองได้';return}
   st.textContent='AI กำลังอ่านเลข...';
   try{
     const b=await new Promise(res=>s.img.toBlob(res,'image/jpeg',.9));
-    const o=await SMP.json('This is a photo of an electricity meter in Thailand (PEA). Return ONLY a JSON object {"pea": string or null, "unit": string or null}. pea = the PEA equipment number printed on the meter label or sticker (digits, may include letters). unit = the kWh reading shown on the meter display or dial (digits only). Use null when not clearly visible. Do not guess.',{images:[b],modelTier:'quick'});
+    const o=await extract(b,'This is a photo of an electricity meter in Thailand (PEA). Return ONLY a JSON object {"pea": string or null, "unit": string or null}. pea = the PEA equipment number printed on the meter label or sticker (digits, may include letters). unit = the kWh reading shown on the meter display or dial (digits only). Use null when not clearly visible. Do not guess.');
     const pe=o&&o.pea!=null?String(o.pea).trim():'',un=o&&o.unit!=null?String(o.unit).trim():'';
     if(S[k]!==s)return;
     if(pe&&(force||!$('#n_'+k).value.trim()))$('#n_'+k).value=pe;
     if(un&&(force||!$('#u_'+k).value.trim()))$('#u_'+k).value=un;
-    st.textContent=(pe||un)?'AI อ่านเลขแล้ว ตรวจสอบก่อนบันทึก':'AI ไม่พบเลขในภาพ กรอกเองได้';
+    st.textContent=(pe||un)?lastEng+' อ่านเลขแล้ว ตรวจสอบก่อนบันทึก':'AI ไม่พบเลขในภาพ กรอกเองได้';
     render(k);
-  }catch(e){st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
+  }catch(e){st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':(e&&e.msg)||'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
 }
+let lastEng='AI';
+const lsg=k=>{try{return(localStorage.getItem(k)||'').trim()}catch(e){return''}};
+const gkey=()=>lsg('pea_gkey'),gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
+async function extract(b,prompt){
+  const key=gkey();
+  if(key){
+    try{
+      const u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:btoa(bin)}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+      if(!r.ok){const t=r.status;throw{msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
+      const j=await r.json(),tx=(((j.candidates||[])[0]||{}).content||{}).parts;
+      lastEng='Gemini';return JSON.parse((tx||[]).map(p=>p.text||'').join('').replace(/```json|```/g,'').trim());
+    }catch(e){
+      if(!(e instanceof TypeError))throw e;
+      if(!(AIOK&&SMP))throw{msg:'เชื่อมต่อ Gemini ไม่ได้ (หน้านี้ถูกจำกัดการเรียกเว็บภายนอกหรือไม่มีอินเทอร์เน็ต) กรอกเลขเองได้'};
+    }
+  }
+  lastEng=key?'AI (Claude สำรอง)':'AI (Claude)';
+  return SMP.json(prompt,{images:[b],modelTier:'quick'});
+}
+function gkShow(){const k=gkey(),c=$('#gks');c.className='chip'+(k?' ok':'');c.textContent=k?'ใช้คีย์ที่บันทึกไว้':'ยังไม่ได้ใส่คีย์';['before','after'].forEach(x=>S[x].img&&render(x))}
+$('#gki').value=gkey();$('#gmi').value=lsg('pea_gmodel');$('#gk').open=!gkey();gkShow();
+$('#gksave').onclick=()=>{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}
+  try{localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
+  $('#gk').open=false;gkShow();toast('บันทึกคีย์แล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
+$('#gkdel').onclick=()=>{try{localStorage.removeItem('pea_gkey')}catch(e){}$('#gki').value='';gkShow();toast('ลบคีย์แล้ว')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#fp').hidden=true});
 (async()=>{
   if(!window.claude){gdShow(false);return}
