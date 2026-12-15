@@ -88,7 +88,10 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 .gd b{font-size:1.1rem}.fo{display:flex;align-items:center;gap:10px;min-width:0}.fo span:not(.chip){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;color:var(--mute)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .aib{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--mute);flex-wrap:wrap}
-#fp{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}#fp[hidden]{display:none}
+#fp{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}#fp[hidden],#fo[hidden]{display:none}
+#fo{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}
+#fo .fbox{grid-template-rows:none;overflow:auto}
+textarea{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;resize:vertical}textarea:focus{border-color:var(--pea);outline:0}
 .fbox{background:var(--card);border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:80vh;display:grid;gap:10px;grid-template-rows:auto 1fr auto auto}
 #fl{overflow:auto;display:grid;gap:6px;align-content:start;color:var(--mute)}
 #fl button{text-align:left;background:var(--tint);color:var(--ink);border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
@@ -128,7 +131,7 @@ select{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--
 <main>
   <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
   <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span></summary><div class="gkb"><label class="f">ผู้ให้บริการ AI<select id="gpv"><option value="gemini">Gemini</option><option value="custom">ia.gratis หรือบริการอื่น (OpenAI-compatible)</option></select></label>
-<div id="cust" class="gkb" hidden><label class="f">API Base URL<input type="text" id="cui" placeholder="https://.../v1" autocomplete="off" spellcheck="false"></label><label class="f">API Key<input type="password" id="cki" autocomplete="off" spellcheck="false"></label><label class="f">ชื่อโมเดล (ต้องรองรับรูปภาพ)<input type="text" id="cmi" autocomplete="off" spellcheck="false"></label><p class="note">ใส่ URL และคีย์จากหน้า API ของผู้ให้บริการ ใช้ได้เฉพาะบริการที่รองรับรูปแบบ /chat/completions และอนุญาตให้เว็บเรียกจากเบราว์เซอร์ได้</p></div>
+<div id="cust" class="gkb" hidden><label class="f">API Base URL<input type="text" id="cui" placeholder="https://.../v1" autocomplete="off" spellcheck="false"></label><label class="f">API Key (เว้นว่างได้ถ้าเป็นเซิร์ฟเวอร์ในเครื่อง)<input type="password" id="cki" autocomplete="off" spellcheck="false"></label><label class="f">ชื่อโมเดล (ต้องรองรับรูปภาพ)<input type="text" id="cmi" autocomplete="off" spellcheck="false"></label><p class="note">ใส่ URL และคีย์จากหน้า API ของผู้ให้บริการ ใช้ได้เฉพาะบริการที่รองรับรูปแบบ /chat/completions และอนุญาตให้เว็บเรียกจากเบราว์เซอร์ได้</p></div>
 <div id="gem" class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label></div><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
   <div class="grid" id="grid"></div>
 
@@ -162,6 +165,11 @@ select{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--
   </div>
 </div>
 <div id="fp" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="เลือกโฟลเดอร์เก็บงาน"><h2 style="margin:0">เลือกโฟลเดอร์เก็บงาน</h2><div id="fl"></div><div class="nf"><input type="text" id="nfi" placeholder="ชื่อโฟลเดอร์ใหม่"><button class="btn sm" id="nfb">สร้าง</button></div><button class="btn sec sm" id="fx">ปิด</button></div></div>
+<div id="fo" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="ใช้ Folax อ่านเลข"><h2 style="margin:0">ใช้ Folax อ่านเลข</h2>
+<ol class="note" style="margin:0;padding-left:20px"><li>กด แชร์รูปไป Folax แล้วเลือก Folax ถ้ามีในรายการ หรือเปิดรูปค้างไว้บนหน้าจอ</li><li>เรียก Folax (กดปุ่มเพาเวอร์ค้างไว้) แล้วสั่งให้ดึงข้อความจากรูป หรือใช้ Smart Touch</li><li>คัดลอกข้อความที่ได้ แล้วกด วางจากคลิปบอร์ด</li><li>กด นำเลขเข้าช่อง</li></ol>
+<div class="aib"><button class="btn sm" id="fosh">แชร์รูปไป Folax</button><button class="btn sm sec" id="fopa">วางจากคลิปบอร์ด</button></div>
+<textarea id="fot" rows="4" placeholder="วางข้อความจาก Folax ที่นี่"></textarea>
+<div class="aib"><button class="btn sm" id="foin">นำเลขเข้าช่อง</button><button class="btn sm sec" id="fox">ปิด</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -181,7 +189,7 @@ document.fonts&&document.fonts.load("600 20px Sarabun");
   </div>
   <div class="two"><label class="f">เลข PEA<input type="text" id="n_${k}" placeholder="เลข PEA" autocomplete="off"></label><label class="f">เลขหน่วยมิเตอร์<input type="text" id="u_${k}" inputmode="decimal" placeholder="kWh" autocomplete="off"></label></div>
   <label class="f">ประเภทมิเตอร์ (แอมป์)<select id="r_${k}"><option value="">อัตโนมัติ (ให้ AI อ่าน)</option><option value="5(15)">5(15) ไม่อ่านเลขหลังจุด</option><option value="15(45)">15(45) อ่านเลขครบ</option><option value="5(100)">5(100) อ่านเลขครบ</option></select></label>
-  <div class="aib"><button class="btn sm sec" id="ar_${k}" disabled>อ่านเลขด้วย AI</button><span id="ai_${k}"></span></div>
+  <div class="aib"><button class="btn sm sec" id="ar_${k}" disabled>อ่านเลขด้วย AI</button><button class="btn sm sec" id="fx_${k}" disabled>เปิดใช้งาน Folax</button><span id="ai_${k}"></span></div>
   <div class="pos"><svg width="18" height="18"><use href="#pin"/></svg><span id="p_${k}">ยังไม่มีพิกัด</span></div>
 </section>`));
 
@@ -230,7 +238,7 @@ function paint(k,c){
 function render(k){
   const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
   $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
-  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!(AIOK||gkey());
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has||!(AIOK||gkey());$("#fx_"+k).disabled=!has;
   if(!has)p.textContent="ยังไม่มีพิกัด";
   else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
   else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
@@ -412,11 +420,11 @@ $('#lrc').onclick=()=>{LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[]};lsave();l
 const lsg=k=>{try{return(localStorage.getItem(k)||'').trim()}catch(e){return''}};
 const prov=()=>lsg('pea_prov')==='custom'?'custom':'gemini';
 const cfg=()=>({u:lsg('pea_curl').replace(/\/+$/,''),k:lsg('pea_ckey'),m:lsg('pea_cmodel')});
-const gkey=()=>{if(prov()==='custom'){const c=cfg();return c.u&&c.k&&c.m?'custom':''}return lsg('pea_gkey')},gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
+const gkey=()=>{if(prov()==='custom'){const c=cfg();return c.u&&c.m?'custom':''}return lsg('pea_gkey')},gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
 async function customCall(b,prompt){
   const c=cfg(),u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
   let r;
-  try{r=await fetch(c.u+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.k},body:JSON.stringify({model:c.m,temperature:0,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+btoa(bin)}}]}]})})}
+  try{r=await fetch(c.u+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(c.k?{'Authorization':'Bearer '+c.k}:{})},body:JSON.stringify({model:c.m,temperature:0,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+btoa(bin)}}]}]})})}
   catch(e){if(AIOK&&SMP){lastEng='AI (Claude สำรอง)';return SMP.json(prompt,{images:[b],modelTier:'quick'})}throw{msg:'เชื่อมต่อบริการ AI ไม่ได้ (ถูกบล็อก หรือ URL ไม่ถูกต้อง) กรอกเลขเองได้'}}
   if(!r.ok)throw{msg:(r.status===401||r.status===403)?'คีย์ไม่ถูกต้องหรือไม่มีสิทธิ์ (รหัส '+r.status+')':r.status===404?'ไม่พบ URL หรือชื่อโมเดล ตรวจการตั้งค่า (รหัส 404)':r.status===429?'ใช้เกินโควตา รอสักครู่แล้วลองใหม่':'บริการ AI ตอบกลับผิดพลาด (รหัส '+r.status+')'};
   const j=await r.json(),tx=String((((j.choices||[])[0]||{}).message||{}).content||''),m=tx.match(/\{[\s\S]*\}/);
@@ -446,7 +454,7 @@ const pvShow=()=>{const c=$('#gpv').value==='custom';$('#cust').hidden=!c;$('#ge
 $('#gksave').onclick=()=>{
   const p=$('#gpv').value;
   try{
-    if(p==='custom'){const u=$('#cui').value.trim(),k=$('#cki').value.trim(),m=$('#cmi').value.trim();if(!u||!k||!m){toast('กรอก URL คีย์ และชื่อโมเดลให้ครบ');return}localStorage.setItem('pea_curl',u);localStorage.setItem('pea_ckey',k);localStorage.setItem('pea_cmodel',m)}
+    if(p==='custom'){const u=$('#cui').value.trim(),k=$('#cki').value.trim(),m=$('#cmi').value.trim();if(!u||!m){toast('กรอก URL และชื่อโมเดลให้ครบ');return}localStorage.setItem('pea_curl',u);localStorage.setItem('pea_ckey',k);localStorage.setItem('pea_cmodel',m)}
     else{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}
     localStorage.setItem('pea_prov',p);
   }catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
@@ -455,7 +463,30 @@ const oldSave=()=>{const v=$('#gki').value.trim();if(!v){toast('ยังไม�
   try{localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
   $('#gk').open=false;gkShow();toast('บันทึกคีย์แล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
 $('#gkdel').onclick=()=>{try{localStorage.removeItem('pea_gkey');localStorage.removeItem('pea_ckey')}catch(e){}$('#gki').value='';$('#cki').value='';gkShow();toast('ลบคีย์แล้ว')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#fp').hidden=true});
+let FK=null;
+function parseTxt(t,k){
+  const s=dig(t),sel=normRating($('#r_'+k).value),rm=s.match(/(\d+)\s*\(\s*(\d+)\s*\)/),rt=sel||(rm?normRating(rm[0]):'');
+  const toks=(s.replace(/(\d+)\s*\(\s*(\d+)\s*\)/g,' ').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.'));
+  const L=x=>x.split('.')[0].length,want=mode(LR.known.map(y=>y.length));
+  const pea=toks.find(x=>LR.known.includes(x))||(want&&toks.find(x=>x.replace('.','').length===want))||toks.filter(x=>x.replace('.','').length>=8).sort((a,b)=>b.length-a.length)[0]||'';
+  const km=s.match(/(\d[\d.,]*)\s*k\s*w\s*h/i)||s.match(/k\s*w\s*h\s*[:=]?\s*(\d[\d.,]*)/i),um=mode(LR.units.filter(y=>y.r===rt).map(y=>L(y.v)));
+  const u=km?km[1].replace(',','.'):(toks.find(x=>x!==pea&&(um?L(x)===um:L(x)>=4&&L(x)<=7))||'');
+  return{pea:cleanPea(pea),unit:applyRule(rt,cleanUnit(u)),rating:rt}}
+['before','after'].forEach(k=>{$('#fx_'+k).onclick=()=>{FK=k;$('#fot').value='';$('#fo').hidden=false}});
+$('#fox').onclick=()=>{$('#fo').hidden=true};
+$('#fopa').onclick=async()=>{try{$('#fot').value=await navigator.clipboard.readText()}catch(e){toast('อ่านคลิปบอร์ดไม่ได้ กดค้างในช่องแล้ววางเอง')}};
+$('#fosh').onclick=async()=>{const s=S[FK];if(!s||!s.img)return;
+  const f=new File([await jpg(s.img,1600)],'meter.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'PEA'})}catch(e){}}
+  else toast('เครื่องนี้แชร์ไฟล์ไม่ได้ ให้เปิดรูปจากแกลเลอรีแล้วเรียก Folax')};
+$('#foin').onclick=()=>{const k=FK;if(!k||!S[k].img)return;const r=parseTxt($('#fot').value,k);
+  if(!r.pea&&!r.unit){toast('ไม่พบเลข PEA หรือหน่วยในข้อความ');return}
+  if(r.rating&&!$('#r_'+k).value)$('#r_'+k).value=r.rating;
+  if(r.pea)$('#n_'+k).value=r.pea;if(r.unit)$('#u_'+k).value=r.unit;
+  S[k].ai={pea:r.pea,unit:r.unit};const e=plaus(r.pea,r.unit,r.rating,{});
+  $('#ai_'+k).textContent='Folax: นำเลขเข้าแล้ว ตรวจสอบก่อนบันทึก'+nearMsg(r.pea)+(e.th.length?' | โปรดตรวจ: '+e.th.join(', '):'');
+  $('#fo').hidden=true;render(k)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#fp').hidden=true;$('#fo').hidden=true}});
 (async()=>{
   if(!window.claude){gdShow(false);return}
   DL=await U('downloads');SMP=await U('sample');
