@@ -1,2087 +1,597 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PEA METER สป.น้ำท่วม NAN</title>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client"></script>
-  <script src="https://apis.google.com/js/api.js"></script>
-  <script src="https://unpkg.com/@zxing/library@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            pea: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              400: '#60a5fa',
-              500: '#005baa',
-              600: '#004b8d',
-              700: '#003b70',
-              800: '#002a52',
-              900: '#001a33',
-              gold: '#ffd100',
-              glow: '#38bdf8',
-              accent: '#0072bc'
-            }
-          },
-          fontFamily: {
-            kanit: ['Kanit', 'sans-serif'],
-            sarabun: ['Sarabun', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    body {
-      font-family: 'Sarabun', sans-serif;
-      background: #061426;
-      color: #e2e8f0;
-      min-height: 100vh;
-      background-image: 
-        radial-gradient(circle at 15% 15%, rgba(0, 91, 170, 0.28) 0%, transparent 40%),
-        radial-gradient(circle at 85% 75%, rgba(0, 114, 188, 0.16) 0%, transparent 40%),
-        radial-gradient(circle at 50% 50%, rgba(255, 209, 0, 0.08) 0%, transparent 60%);
-      background-attachment: fixed;
-    }
-
-    .glass-card {
-      background: rgba(18, 24, 38, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    }
-
-    .glass-card-glow {
-      background: rgba(24, 18, 43, 0.85);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(0, 91, 170, 0.35);
-      box-shadow: 0 0 25px rgba(0, 91, 170, 0.28);
-    }
-
-    .electric-glow {
-      text-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 20px rgba(56, 189, 248, 0.3);
-    }
-
-    .progress-ring__circle {
-      transition: stroke-dashoffset 0.6s ease-in-out;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-
-    @keyframes electricPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.7; transform: scale(1.03); }
-    }
-    .pulse-electric {
-      animation: electricPulse 3s infinite ease-in-out;
-    }
-
-    .pea-brand-stripe {
-      height: 4px;
-      background: linear-gradient(90deg, #005baa 0%, #0072bc 65%, #ffd100 65%, #ffd100 100%);
-    }
-    .pea-section {
-      border-top: 2px solid rgba(255,209,0,.55);
-    }
-    .pea-input:focus {
-      box-shadow: 0 0 0 3px rgba(0,114,188,.18);
-    }
-
-    .grid-bg {
-      background-size: 30px 30px;
-      background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #005baa;
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #0072bc;
-    }
-  
-    #peaLoginOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(250,204,21,.16), transparent 28%),
-        linear-gradient(135deg, #003b7a 0%, #005baa 55%, #0072bc 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    #peaLoginOverlay.hidden { display: none; }
-    .pea-login-shell { width: min(460px, 100%); }
-    .pea-login-card {
-      background: rgba(255,255,255,.98);
-      border-radius: 24px;
-      box-shadow: 0 24px 70px rgba(0,35,80,.28);
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.7);
-    }
-    .pea-login-top {
-      background: linear-gradient(135deg, #004b8d, #006db6);
-      color: white;
-      padding: 30px 28px 26px;
-      position: relative;
-    }
-    .pea-login-top:before {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; top: 0;
-      height: 5px;
-      background: #facc15;
-    }
-    .pea-login-logo {
-      width: 58px; height: 58px;
-      border-radius: 16px;
-      background: #facc15;
-      color: #003b7a;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 25px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 22px rgba(0,0,0,.16);
-    }
-    .pea-login-body { padding: 28px; }
-    .pea-login-input {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 13px;
-      padding: 12px 14px;
-      outline: none;
-      font-size: 14px;
-      background: #fff;
-    }
-    .pea-login-input:focus {
-      border-color: #006db6;
-      box-shadow: 0 0 0 3px rgba(0,109,182,.12);
-    }
-    .pea-login-btn {
-      width: 100%;
-      border: 0;
-      border-radius: 13px;
-      padding: 13px 16px;
-      background: #005baa;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s;
-    }
-    .pea-login-btn:hover { background: #004b8d; transform: translateY(-1px); }
-    .pea-google-login-btn {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 13px;
-      padding: 12px 16px;
-      background: #fff;
-      color: #334155;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .pea-login-divider {
-      display:flex; align-items:center; gap:10px; margin:18px 0;
-      color:#94a3b8; font-size:11px;
-    }
-    .pea-login-divider:before,.pea-login-divider:after {
-      content:""; height:1px; background:#e2e8f0; flex:1;
-    }
-  </style>
-
-  <style id="pea-official-theme">
-    :root{--pea-blue:#005baa;--pea-blue-dark:#003f7d;--pea-yellow:#ffd400;--pea-bg:#f3f6f9;--pea-border:#d9e2ec}
-    body{background:var(--pea-bg)!important;color:#243447!important;background-image:none!important}
-    .grid-bg{background-image:linear-gradient(#e8edf2 1px,transparent 1px),linear-gradient(90deg,#e8edf2 1px,transparent 1px)!important;background-size:36px 36px!important}
-    .glass-card,.glass-card-glow{background:rgba(255,255,255,.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--pea-border)!important;box-shadow:0 3px 14px rgba(0,63,125,.08)!important}
-    .glass-card-glow{border-top:4px solid var(--pea-blue)!important}
-    .text-white{color:#18324a!important}.text-slate-200,.text-slate-300{color:#334e68!important}.text-slate-400{color:#627d98!important}
-    .bg-slate-950,.bg-slate-900,.bg-slate-900\/90,.bg-slate-900\/80,.bg-slate-900\/60{background:#fff!important}
-    .border-slate-800,.border-slate-700,.border-slate-700\/80{border-color:#d9e2ec!important}
-    .text-pea-gold{color:var(--pea-blue)!important}.text-pea-glow{color:var(--pea-blue)!important}
-    .bg-pea-600{background:var(--pea-blue)!important}.bg-pea-500{background:#1477c9!important}
-    header{background:#fff!important;border-top:5px solid var(--pea-yellow)!important;border-bottom:1px solid #d9e2ec!important}
-    header h1{color:var(--pea-blue)!important}.electric-glow{text-shadow:none!important}
-    button.bg-amber-600{background:#e6a900!important}button.bg-emerald-600{background:#008f5a!important}
-    input,textarea{background:#fff!important;color:#243447!important;border-color:#c7d3df!important}
-    input:focus,textarea:focus{border-color:var(--pea-blue)!important;box-shadow:0 0 0 2px rgba(0,91,170,.12)!important}
-    #btnSubmitForm{background:linear-gradient(90deg,var(--pea-blue-dark),var(--pea-blue))!important;box-shadow:0 5px 15px rgba(0,91,170,.22)!important}
-    #barcodeModal>div{background:#fff!important;border:2px solid var(--pea-blue)!important}
-    #barcodeVideo{background:#071b2d!important}
-    #dataTableBody tr:hover{background:#f1f7fc!important}
-  </style>
-
-  <style id="pea-modern-dashboard">
-    :root{--pea-blue:#005baa;--pea-blue-dark:#00447f;--pea-yellow:#ffd100;--pea-bg:#f4f7fb;--pea-border:#d9e2ec;}
-    body{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)!important;color:#18324a!important;}
-    .glass-card,.glass-card-glow{background:rgba(255,255,255,.96)!important;border:1px solid var(--pea-border)!important;box-shadow:0 8px 24px rgba(0,61,110,.08)!important;backdrop-filter:none!important;}
-    header{background:#fff!important;border-top:4px solid var(--pea-yellow)!important;border-bottom:1px solid #d7e1eb!important;}
-    h1,h2,h3,h4{color:#123b60!important;}
-    .grid-bg{background-image:linear-gradient(to right,rgba(0,91,170,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,91,170,.035) 1px,transparent 1px)!important;}
-    input,textarea,select{background:#fff!important;color:#17324a!important;border-color:#cbd7e3!important;}
-    .dashboard-modern{border-top:5px solid var(--pea-blue)!important;}
-    .dashboard-modern .metric{position:relative;overflow:hidden;transition:.2s;box-shadow:0 5px 18px rgba(0,61,110,.07);}
-    .dashboard-modern .metric:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,61,110,.12);}
-    .dashboard-modern .metric:after{content:"absolute";right:-28px;top:-28px;width:90px;height:90px;border-radius:50%;background:rgba(0,91,170,.06);}
-    .pea-section-title{border-left:5px solid var(--pea-yellow);padding-left:12px;}
-    .official-badge{background:#eaf3fb;color:#005baa;border:1px solid #bdd8ee;}
-    .status-dot{box-shadow:0 0 0 4px rgba(0,91,170,.08);}
-    .table-modern thead th{background:#005baa!important;color:#fff!important;}
-    .table-modern tbody tr:hover{background:#f1f7fc!important;}
-    @media(max-width:640px){.dashboard-modern{border-top-width:4px}.metric{min-height:112px}}
-  </style>
-
-  <script>
-  document.addEventListener('DOMContentLoaded',()=>{
-    const dash=document.querySelector('section.glass-card-glow');
-    if(dash){dash.classList.add('dashboard-modern');dash.querySelectorAll('.glass-card').forEach(x=>x.classList.add('metric'));}
-    const table=document.querySelector('table'); if(table)table.classList.add('table-modern');
-    document.querySelectorAll('header span').forEach(x=>{if(x.textContent.includes('ระบบสแกน'))x.classList.add('official-badge');});
-  });
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PEA ⚡ ปรับปรุง มิเตอร์ &amp; ไม้แป้น 🪛</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f6f1fb;--card:#fff;--ink:#241236;--mute:#6d5c82;--line:#e3d8f0;--tint:#efe6f8;--pea:#5e2a84;--pea-d:#3b1659;--pea-l:#8e52c8;--ok:#1f7a4d;--no:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150e1f;--card:#211630;--ink:#f3ecfa;--mute:#b9a9cf;--line:#3b2c52;--tint:#2d2040;--pea:#8e52c8;--ok:#5fd09a;--no:#ff8a80}}
+:root[data-theme="dark"]{--bg:#150e1f;--card:#211630;--ink:#f3ecfa;--mute:#b9a9cf;--line:#3b2c52;--tint:#2d2040;--pea:#8e52c8;--ok:#5fd09a;--no:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Mocha,Mali,Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#3b1659;z-index:10}
+h1,h2,.btn{font-family:Mocha,Mali,Sarabun,sans-serif}
+header{background:linear-gradient(135deg,#3b1659 0%,#5e2a84 60%,#7b3fa8 100%);color:#fff;padding:28px 20px 56px;position:relative;overflow:hidden}
+header svg.bg{position:absolute;right:-30px;top:-20px;width:240px;opacity:.14}
+.wrap{max-width:980px;margin:0 auto}
+.brand{display:flex;gap:14px;align-items:center;position:relative;padding-right:96px}
+.logo{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+h1{font-size:clamp(1.45rem,5.2vw,2.3rem);margin:0;font-weight:600;line-height:1.2;letter-spacing:.02em;text-shadow:0 2px 16px rgba(185,131,240,.55)}
+header p{margin:0;font:400 1rem Mocha,Mali,Sarabun,sans-serif;letter-spacing:.08em;color:#f1d894}
+.rule{height:2px;width:72px;background:linear-gradient(90deg,#f1d894,rgba(241,216,148,0));margin:8px 0 6px}
+main{max-width:980px;margin:-34px auto 0;padding:0 16px 40px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(59,22,89,.08)}
+.perm{display:grid;gap:12px;margin-bottom:16px}
+.perm h2{margin:0;font-size:1.05rem;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--tint);flex-wrap:wrap}
+.row svg{flex:none;color:var(--pea)}
+.row b{font-weight:600;flex:1;min-width:140px}
+.chip{font-size:.82rem;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+.chip.ok{color:var(--ok);border-color:currentColor}.chip.no{color:var(--no);border-color:currentColor}
+.btn{appearance:none;border:0;cursor:pointer;border-radius:14px;padding:11px 18px;font-size:1rem;font-weight:500;background:var(--pea);color:#fff;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;min-height:46px}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--card);color:var(--pea);box-shadow:inset 0 0 0 2px var(--pea)}
+.btn.ghost{background:transparent;color:var(--mute);box-shadow:none}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:.92rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pea-l);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.panel{display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{font-family:Mocha,Mali,sans-serif;font-weight:600;border-radius:99px;padding:4px 16px;font-size:1.05rem}
+.before .tag{color:var(--pea);box-shadow:inset 0 0 0 2px var(--pea)}
+.after .tag{background:var(--pea);color:#fff}
+.view{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--tint);border:2px dashed var(--line);display:grid;place-items:center}
+.view canvas{width:100%;height:100%;object-fit:cover;display:block}
+.view:has(canvas:not([hidden])){border-style:solid}
+.empty{text-align:center;color:var(--mute);padding:16px}
+.empty svg{color:var(--pea-l);margin-bottom:6px}
+label.f{display:grid;gap:4px;font-weight:500}
+input[type=text]{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=text]:focus{border-color:var(--pea);outline:0}
+.pos{font-size:.9rem;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.pos a{color:var(--pea);font-weight:600;margin-left:6px}
+.pos svg{flex:none;margin-top:3px;color:var(--pea)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.actions .btn:not(.ghost){flex:1 1 200px}
+.note{margin:10px 2px 0;color:var(--mute);font-size:.88rem}
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+#cam[hidden]{display:none}
+#cam video{flex:1;min-height:0;width:100%;object-fit:cover}
+.cbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px calc(16px + env(safe-area-inset-bottom,0px));background:#150e1f}
+.shoot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:var(--pea-l);cursor:pointer}
+.shoot:disabled{opacity:.4}
+.camtop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.camtop span{background:rgba(59,22,89,.8);padding:4px 14px;border-radius:99px;font-family:Prompt,sans-serif}
+#camErr{position:absolute;inset:30% 20px auto;background:var(--card);padding:18px;border-radius:18px;text-align:center;display:grid;gap:10px;justify-items:center}
+#camErr[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#3b1659;color:#fff;padding:10px 18px;border-radius:14px;z-index:60;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.permbox{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:20}
+.pill{display:flex;align-items:center;gap:6px;font:500 .9rem Mocha,Mali,Sarabun,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:5px 12px;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:#f5c542;display:inline-block}.dot.ok{background:#4cd08a}.dot.no{background:#ff6b63}
+.ppanel{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:8px;box-shadow:0 12px 32px rgba(59,22,89,.25)}
+.ppanel[hidden]{display:none}
+.ppanel .row{padding:8px 10px;gap:8px}.ppanel .row b{min-width:0;font-size:.95rem}.ppanel .btn{flex:1 1 100%}
+#ok{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}
+#ok[hidden]{display:none}
+.okbox{background:var(--card);border-radius:22px;padding:24px;max-width:360px;width:100%;text-align:center;display:grid;gap:10px;justify-items:center}
+.okbox h2{margin:0;font-size:1.25rem;font-weight:600}.okbox p{margin:0;color:var(--mute);font-size:.92rem}
+.okic{width:64px;height:64px;border-radius:50%;background:#1f7a4d;color:#fff;display:grid;place-items:center}
+#okl{margin:0;padding:0;list-style:none;font-size:.82rem;color:var(--mute);word-break:break-all}
+.okbtn{display:grid;gap:8px;width:100%;margin-top:6px}
+.gd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(135deg,var(--card),var(--tint))}
+.gd b{font-size:1.1rem}.fo{display:flex;align-items:center;gap:10px;min-width:0}.fo span:not(.chip){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aib{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--mute);flex-wrap:wrap}
+#fp{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}#fp[hidden],#fo[hidden]{display:none}
+#fo{position:fixed;inset:0;background:rgba(21,14,31,.6);display:grid;place-items:center;z-index:70;padding:16px}
+#fo .fbox{grid-template-rows:none;overflow:auto}
+textarea{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;resize:vertical}textarea:focus{border-color:var(--pea);outline:0}
+.fbox{background:var(--card);border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:80vh;display:grid;gap:10px;grid-template-rows:auto 1fr auto auto}
+#fl{overflow:auto;display:grid;gap:6px;align-content:start;color:var(--mute)}
+#fl button{text-align:left;background:var(--tint);color:var(--ink);border:0;border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.nf{display:flex;gap:8px}.nf input{flex:1}
+.gk{margin-bottom:16px}.gk summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:1.05rem}.gkb{display:grid;gap:10px;margin-top:12px}.gkb[hidden]{display:none}
+select{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}select:focus{border-color:var(--pea);outline:0}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
 </head>
-<body class="grid-bg pb-12">
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.5h-5.8z" fill="currentColor"/></symbol>
+<symbol id="cam-i" viewBox="0 0 24 24"><path d="M9 4 7.6 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.6L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="currentColor"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" fill="currentColor"/></symbol>
+</defs></svg>
 
-  <!-- PEA LOGIN -->
-  <div id="peaLoginOverlay">
-    <div class="pea-login-shell">
-      <div class="pea-login-card">
-        <div class="pea-login-top">
-          <div class="pea-login-logo"><i class="fa-solid fa-bolt"></i></div>
-          <div class="font-kanit text-sm opacity-90">PEA METER FIELD SERVICE</div>
-          <h1 class="font-kanit text-2xl font-bold mt-1">ระบบงานภาคสนาม</h1>
-          <p class="font-kanit text-xs opacity-80 mt-2">เข้าสู่ระบบเพื่อจัดการข้อมูลมิเตอร์และพื้นที่ปฏิบัติงาน</p>
-        </div>
+<div class="permbox">
+  <button class="pill" id="pbtn" aria-expanded="false" aria-controls="ppanel"><svg width="16" height="16"><use href="#pin"/></svg>สิทธิ์<i class="dot" id="d_cam"></i><i class="dot" id="d_geo"></i></button>
+  <div class="ppanel" id="ppanel" hidden>
+    <div class="row"><svg width="22" height="22"><use href="#cam-i"/></svg><b>กล้องหลัง</b><span class="chip" id="c_cam">ยังไม่ได้อนุญาต</span><button class="btn sm" id="rc">อนุญาตกล้อง</button></div>
+    <div class="row"><svg width="22" height="22"><use href="#pin"/></svg><b>ตำแหน่ง (GPS)</b><span class="chip" id="c_geo">ยังไม่ได้อนุญาต</span><button class="btn sm" id="rg">อนุญาตตำแหน่ง</button></div>
+  </div>
+</div>
 
-        <div class="pea-login-body">
-          <form id="peaLoginForm" onsubmit="return handlePeaLogin(event)">
-            <label class="block mb-3">
-              <span class="block text-xs font-kanit font-semibold text-slate-700 mb-1">ชื่อผู้ใช้งาน</span>
-              <input id="peaUsername" class="pea-login-input" autocomplete="username" placeholder="กรอกชื่อผู้ใช้งาน" required>
-            </label>
-
-            <label class="block mb-4">
-              <span class="block text-xs font-kanit font-semibold text-slate-700 mb-1">รหัสผ่าน</span>
-              <input id="peaPassword" type="password" class="pea-login-input" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required>
-            </label>
-
-            <button class="pea-login-btn" type="submit">
-              <i class="fa-solid fa-right-to-bracket mr-1"></i> เข้าสู่ระบบ
-            </button>
-          </form>
-
-          <div class="pea-login-divider">หรือ</div>
-
-          <button type="button" onclick="loginWithGoogleFromLoginScreen()" class="pea-google-login-btn">
-            <i class="fa-brands fa-google mr-1"></i> เข้าสู่ระบบด้วย Google
-          </button>
-
-          <div id="peaLoginMessage" class="hidden mt-4 rounded-xl px-3 py-2.5 text-xs font-kanit"></div>
-
-          <p class="text-[10px] text-slate-400 text-center mt-5 font-kanit">
-            ระบบตัวอย่างสำหรับงานภาคสนาม • กรุณาใช้บัญชีที่ได้รับอนุญาต
-          </p>
-        </div>
-      </div>
+<header>
+  <svg class="bg" viewBox="0 0 24 24"><use href="#bolt"/></svg>
+  <div class="wrap brand">
+    <div class="logo" style="color:#5e2a84"><svg width="32" height="32"><use href="#bolt"/></svg></div>
+    <div>
+      <h1>PEA ⚡ ปรับปรุง มิเตอร์ &amp; ไม้แป้น 🪛</h1>
+      <div class="rule"></div>
+      <p>การไฟฟ้าส่วนภูมิภาค (PEA)</p>
     </div>
   </div>
+</header>
 
-  <div class="pea-brand-stripe fixed top-0 left-0 right-0 z-[60]"></div>
+<main>
+  <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
+  <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span><span class="chip" id="ocrState">OCR ในเครื่อง: พร้อมโหลด</span></summary><div class="gkb"><label class="f">ผู้ให้บริการ AI<select id="gpv"><option value="gemini">Gemini</option><option value="custom">ia.gratis หรือบริการอื่น (OpenAI-compatible)</option></select></label>
+<div id="cust" class="gkb" hidden><label class="f">API Base URL<input type="text" id="cui" placeholder="https://.../v1" autocomplete="off" spellcheck="false"></label><label class="f">API Key (เว้นว่างได้ถ้าเป็นเซิร์ฟเวอร์ในเครื่อง)<input type="password" id="cki" autocomplete="off" spellcheck="false"></label><label class="f">ชื่อโมเดล (ต้องรองรับรูปภาพ)<input type="text" id="cmi" autocomplete="off" spellcheck="false"></label><p class="note">ใส่ URL และคีย์จากหน้า API ของผู้ให้บริการ ใช้ได้เฉพาะบริการที่รองรับรูปแบบ /chat/completions และอนุญาตให้เว็บเรียกจากเบราว์เซอร์ได้</p></div>
+<div id="gem" class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label></div><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
+  <div class="grid" id="grid"></div>
 
-  <header class="sticky top-0 z-50 glass-card border-b border-pea-500/30 px-4 py-3 mb-6">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center space-x-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-kanit font-bold text-xl md:text-2xl text-white tracking-wide">
-              PEA METER <span class="text-pea-gold">FIELD SERVICE</span>
-            </h1>
-            <span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-0.5 rounded-full border border-blue-500/40 font-medium flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span> ระบบปฏิบัติงานภาคสนาม • BARCODE • GPS
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 font-kanit">ระบบบันทึกข้อมูลมิเตอร์สำหรับงานภาคสนาม การไฟฟ้าส่วนภูมิภาค</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="btnSelectFolder" onclick="selectLocalDirectory()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 px-3 py-2 rounded-xl text-xs md:text-sm font-kanit font-medium transition shadow-md">
-          <i class="fa-solid fa-folder-open text-base"></i>
-          <span id="folderStatusText">เลือกโฟลเดอร์ในมือถือ</span>
-        </button>
-
-        <div class="hidden lg:flex items-center gap-2 bg-pea-900/80 border border-pea-500/40 px-3 py-2 rounded-xl text-xs font-mono text-pea-glow">
-          <i class="fa-solid fa-clock"></i>
-          <span id="liveClock">00:00:00</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- PEA AREA MAP & WORKLOAD DASHBOARD -->
-  <section class="max-w-7xl mx-auto px-4 mb-6">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-kanit font-bold text-lg text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-map-location-dot text-blue-700"></i>
-            แผนที่พื้นที่ปฏิบัติงานและจำนวนมิเตอร์
-          </h2>
-          <p class="text-xs text-slate-500 mt-1">ดูตำแหน่งที่บันทึกแล้วและสรุปจำนวนมิเตอร์ตามพื้นที่</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs font-kanit">
-          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-            <i class="fa-solid fa-location-dot mr-1"></i><span id="mapDashPoints">0</span> จุด
-          </span>
-          <button type="button" onclick="fitMapToRecords()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition">
-            <i class="fa-solid fa-expand mr-1"></i>แสดงทั้งหมด
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12">
-        <div class="lg:col-span-8 p-4">
-          <div class="relative h-[360px] md:h-[430px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-            <iframe id="workAreaMapIframe" class="absolute inset-0 w-full h-full border-0" src="about:blank" loading="lazy"></iframe>
-            <div id="workAreaMapEmpty" class="absolute inset-0 flex items-center justify-center text-center p-6 bg-slate-50">
-              <div>
-                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-2xl">
-                  <i class="fa-solid fa-map"></i>
-                </div>
-                <p class="font-kanit font-semibold text-slate-700">ยังไม่มีพิกัดที่บันทึก</p>
-                <p class="text-xs text-slate-500 mt-1">เมื่อบันทึกข้อมูลพร้อม GPS จุดปฏิบัติงานจะแสดงที่นี่</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 p-4 pt-0 lg:pt-4">
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div class="rounded-xl bg-blue-50 border border-blue-100 p-3">
-              <p class="text-[11px] text-blue-700 font-kanit">จุดที่มี GPS</p>
-              <p id="mapDashGpsCount" class="text-2xl font-bold text-blue-900 mt-1">0</p>
-            </div>
-            <div class="rounded-xl bg-amber-50 border border-amber-100 p-3">
-              <p class="text-[11px] text-amber-700 font-kanit">บันทึกทั้งหมด</p>
-              <p id="mapDashRecordCount" class="text-2xl font-bold text-amber-900 mt-1">0</p>
-            </div>
-          </div>
-
-          <div class="rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-3 py-2.5 bg-slate-50 border-b border-slate-200">
-              <p class="font-kanit font-semibold text-sm text-slate-700">
-                <i class="fa-solid fa-layer-group text-blue-700 mr-1"></i>สรุปพื้นที่
-              </p>
-            </div>
-            <div id="areaSummaryList" class="divide-y divide-slate-100 max-h-[300px] overflow-auto">
-              <div class="p-5 text-center text-xs text-slate-400 font-kanit">ยังไม่มีข้อมูลพื้นที่</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- GOOGLE DRIVE CONNECTION -->
-  <section class="max-w-7xl mx-auto px-4 mb-5">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-700">
-            <i class="fa-brands fa-google-drive text-xl"></i>
-          </div>
-          <div>
-            <h2 class="font-kanit font-bold text-base text-slate-800">พื้นที่จัดเก็บข้อมูล Google Drive</h2>
-            <p class="text-xs text-slate-500">เข้าสู่ระบบ Google เพื่อเลือกโฟลเดอร์สำหรับจัดเก็บไฟล์งาน</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="googleDriveStatus" class="text-xs font-kanit px-3 py-1.5 rounded-full bg-slate-100 text-slate-500">
-            <i class="fa-solid fa-circle mr-1 text-[7px]"></i>ยังไม่ได้เชื่อมต่อ
-          </span>
-          <button id="googleSignInBtn" type="button" onclick="googleSignIn()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-kanit text-xs font-semibold transition">
-            <i class="fa-brands fa-google mr-1"></i> เข้าสู่ระบบ Google
-          </button>
-          <button id="googleSignOutBtn" type="button" onclick="googleSignOut()" class="hidden px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-kanit text-xs transition">
-            ออกจากระบบ
-          </button>
-        </div>
-      </div>
-
-      <div id="googleDriveControls" class="hidden px-5 py-4 bg-slate-50">
-        <div class="flex flex-col md:flex-row md:items-center gap-3">
-          <div class="flex-1">
-            <p class="text-xs text-slate-500 font-kanit mb-1">บัญชีที่เชื่อมต่อ</p>
-            <p id="googleAccountText" class="text-sm font-semibold text-slate-800 truncate">-</p>
-          </div>
-          <div class="flex-1">
-            <p class="text-xs text-slate-500 font-kanit mb-1">โฟลเดอร์จัดเก็บ</p>
-            <p id="googleDriveFolderText" class="text-sm font-semibold text-blue-700 truncate">ยังไม่ได้เลือก</p>
-          </div>
-          <button type="button" onclick="chooseGoogleDriveFolder()" class="shrink-0 px-4 py-2.5 rounded-xl bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 font-kanit text-xs font-semibold transition">
-            <i class="fa-solid fa-folder-open mr-1"></i> เลือกโฟลเดอร์ด้วย Google Picker
-          </button>
-        </div>
-        <div id="googleDriveHint" class="mt-3 text-[11px] text-slate-500 font-kanit">
-          เลือกโฟลเดอร์จากหน้าต่าง Google Picker โดยตรง • จากนั้นระบบจะจัดเก็บทั้ง Excel และรูปมิเตอร์อัตโนมัติ
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="max-w-7xl mx-auto px-4 mb-4">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-user"></i></span>
-        <div class="min-w-0">
-          <p class="text-[10px] text-slate-400 font-kanit">ผู้ใช้งาน</p>
-          <p id="peaCurrentUser" class="text-xs font-kanit font-semibold text-slate-700 truncate">-</p>
-        </div>
-      </div>
-      <button type="button" onclick="peaLogout()" class="text-xs font-kanit text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg">
-        <i class="fa-solid fa-right-from-bracket mr-1"></i>ออกจากระบบ
-      </button>
-    </div>
+  <div class="actions">
+    <button class="btn" id="save" disabled>บันทึกภาพรวมเป็น PNG</button>
+    <button class="btn sec" id="drive" disabled>ส่งไปที่ Google Drive</button>
+    <a class="btn ghost sm" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">เปิด Google Drive</a>
+    <button class="btn ghost sm" id="reset">ล้างข้อมูล</button>
   </div>
+  <p class="note">กดบันทึกจะรวมรูปก่อนทำและหลังทำเป็นภาพเดียว (เรียงบน-ล่างหรือซ้าย-ขวาตามแนวภาพ) ภาพ PNG จะมีข้อความกำกับ ได้แก่ ก่อนทำ/หลังทำ, หมายเลข, พิกัด และวันเวลาที่ถ่าย ชื่อไฟล์เรียงเลขต่อเนื่องไม่ซ้ำ ไฟล์ถัดไปคือ <b id="nx">01.png</b></p>
+</main>
 
-  <main class="max-w-7xl mx-auto px-4 space-y-6">
-
-    <section class="glass-card-glow rounded-2xl p-4 md:p-6 relative overflow-hidden">
-      <div class="absolute -right-16 -top-16 w-64 h-64 bg-pea-600/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-pea-glow/10 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-slate-700/60 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-3 h-8 bg-gradient-to-b from-pea-gold to-pea-500 rounded-full"></div>
-          <div>
-            <h2 class="font-kanit text-lg md:text-xl font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-chart-pie text-pea-glow"></i> แดชบอร์ดติดตามสถานะการทำงาน (เรียลไทม์)
-            </h2>
-            <p class="text-xs text-slate-400">อัปเดตความคืบหน้าการสำรวจ บาร์โค้ด และการบันทึกข้อมูลมิเตอร์</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
-          <span class="text-slate-400 font-kanit">เป้าหมายทั้งหมด:</span>
-          <input type="number" id="inputTargetCount" value="100" min="1" onchange="updateDashboard()" class="w-16 bg-slate-800 text-pea-gold font-bold text-center border border-slate-600 rounded px-1 py-0.5 focus:outline-none focus:border-pea-gold">
-          <span class="text-slate-400 font-kanit">จุด</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="glass-card bg-slate-900/60 rounded-xl p-4 flex items-center justify-between border border-pea-500/20">
-          <div>
-            <p class="text-xs text-slate-400 font-kanit mb-1">ความคืบหน้าสะสม</p>
-            <h3 id="dashPercentText" class="font-kanit font-extrabold text-3xl md:text-4xl text-pea-glow electric-glow">0.0%</h3>
-            <p id="dashTargetSub" class="text-xs text-slate-400 mt-2 font-kanit">ได้ <span id="dashCompletedCount" class="text-white font-bold">0</span> จาก <span id="dashTotalTarget" class="text-white font-bold">100</span> จุด</p>
-          </div>
-          <div class="relative w-16 h-16 flex-shrink-0">
-            <svg class="w-full h-full" viewBox="0 0 100 100">
-              <circle class="text-slate-800" stroke-width="10" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50"/>
-              <circle id="dashCircleProgress" class="text-pea-glow progress-ring__circle" stroke-width="10" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50"/>
-            </svg>
-            <div class="absolute inset-0 flex items-center justify-center">
-              <i class="fa-solid fa-bolt text-pea-gold text-lg pulse-electric"></i>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card bg-slate-900/60 rounded-xl p-4 flex flex-col justify-between border border-emerald-500/20">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-xs text-slate-400 font-kanit">บันทึกสำเร็จแล้ว</p>
-              <h3 id="dashSuccessCount" class="font-kanit font-extrabold text-3xl text-emerald-400 mt-1">0 <span class="text-sm font-normal text-slate-400">จุด</span></h3>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-              <i class="fa-solid fa-circle-check text-xl"></i>
-            </div>
-          </div>
-          <div class="mt-3">
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden p-0.5 border border-slate-700">
-              <div id="dashSuccessBar" class="bg-gradient-to-r from-emerald-500 to-teal-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card bg-slate-900/60 rounded-xl p-4 flex flex-col justify-between border border-blue-500/20">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-xs text-slate-400 font-kanit">สแกนบาร์โค้ดแล้ว</p>
-              <h3 id="dashBarcodeCount" class="font-kanit font-extrabold text-3xl text-blue-400 mt-1">0 <span class="text-sm font-normal text-slate-400">รายการ</span></h3>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
-              <i class="fa-solid fa-barcode text-xl"></i>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-2 font-kanit truncate">
-            ล่าสุด: <span id="dashLatestBarcode" class="text-pea-gold font-mono font-bold">-</span>
-          </p>
-        </div>
-
-        <div class="glass-card bg-slate-900/60 rounded-xl p-4 flex flex-col justify-between border border-amber-500/20">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-xs text-slate-400 font-kanit">คงเหลือที่ต้องดำเนินการ</p>
-              <h3 id="dashRemainingCount" class="font-kanit font-extrabold text-3xl text-amber-400 mt-1">100 <span class="text-sm font-normal text-slate-400">จุด</span></h3>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
-              <i class="fa-solid fa-triangle-exclamation text-xl"></i>
-            </div>
-          </div>
-          <p class="text-xs text-slate-400 mt-2 flex items-center gap-1 font-kanit">
-            <i class="fa-solid fa-location-dot text-amber-500"></i> พื้นที่ปฏิบัติการ: อ.เมืองน่าน / รอบนอก
-          </p>
-        </div>
-
-        <div class="glass-card bg-slate-900/60 rounded-xl p-4 flex flex-col justify-between border border-pea-glow/20">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-xs text-slate-400 font-kanit">โฟลเดอร์จัดเก็บข้อมูล</p>
-              <h3 id="dashFolderStatus" class="font-kanit font-bold text-sm text-slate-300 mt-1 truncate max-w-[150px]">ดาวน์โหลดลงเครื่อง</h3>
-            </div>
-            <div id="dashFolderIconBg" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-              <i class="fa-solid fa-mobile-screen-button text-xl"></i>
-            </div>
-          </div>
-          <button onclick="selectLocalDirectory()" class="w-full mt-2 bg-slate-800 hover:bg-slate-700 text-pea-glow border border-pea-glow/30 py-1.5 rounded-lg text-xs font-kanit font-medium transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-folder-gear"></i> เลือกโฟลเดอร์
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <section class="lg:col-span-7 glass-card rounded-2xl p-5 md:p-6 border border-slate-700/80 pea-section">
-        <div class="flex items-center gap-3 mb-5 border-b border-slate-800 pb-3">
-          <div class="w-10 h-10 rounded-xl bg-pea-600/30 border border-pea-500/50 flex items-center justify-center text-pea-gold text-lg">
-            <i class="fa-solid fa-barcode"></i>
-          </div>
-          <div>
-            <h3 class="font-kanit font-bold text-lg text-white">แบบฟอร์มสแกนบาร์โค้ด & บันทึกหน่วยมิเตอร์</h3>
-            <p class="text-xs text-slate-400">สแกน/กรอกบาร์โค้ดของ PEA เก่า และ PEA ใหม่ ตรวจสอบแล้วกดยืนยันบันทึกข้อมูล</p>
-          </div>
-        </div>
-
-        <!-- ปุ่มเลือกประเภทมิเตอร์เพิ่มเติม -->
-        <div class="mb-4 bg-slate-900/90 border border-slate-700 rounded-xl p-3">
-          <label class="block text-xs font-kanit text-slate-300 mb-2 font-semibold">
-            <i class="fa-solid fa-gauge text-pea-gold mr-1"></i> เลือกระบุค่าประเภทมิเตอร์:
-          </label>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="setMeterType('5(15)')" class="bg-blue-600/30 hover:bg-blue-600 text-blue-200 border border-blue-500/50 px-3 py-1.5 rounded-lg text-xs font-kanit transition flex items-center gap-1 font-bold">
-              <i class="fa-solid fa-tag"></i> 5(15)
-            </button>
-            <button type="button" onclick="setMeterType('15(45)')" class="bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 border border-indigo-500/50 px-3 py-1.5 rounded-lg text-xs font-kanit transition flex items-center gap-1 font-bold">
-              <i class="fa-solid fa-tag"></i> 15(45)
-            </button>
-            <button type="button" onclick="setMeterType('E(100)')" class="bg-purple-600/30 hover:bg-purple-600 text-purple-200 border border-purple-500/50 px-3 py-1.5 rounded-lg text-xs font-kanit transition flex items-center gap-1 font-bold">
-              <i class="fa-solid fa-tag"></i> E(100)
-            </button>
-          </div>
-        </div>
-
-        <form id="peaForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
-          
-          <!-- ช่องที่ 1: PEA เก่า & หน่วยเก่า -->
-          <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <label class="text-sm font-kanit text-amber-400 flex items-center gap-2 font-bold">
-                <i class="fa-solid fa-box-archive"></i> ช่องที่ 1: PEA เก่า
-              </label>
-              <button type="button" onclick="openBarcodeScannerModal('old')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-kanit font-medium flex items-center gap-1.5 transition shadow">
-                <i class="fa-solid fa-expand"></i> สแกนบาร์โค้ด PEA เก่า
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-kanit text-slate-300 mb-1">รหัสบาร์โค้ด PEA เก่า <span class="text-red-400">*</span></label>
-                <input type="text" id="barcodeOldInput" required placeholder="สแกนหรือกรอกบาร์โค้ด PEA เก่า" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-amber-300 font-mono text-sm font-bold focus:outline-none transition">
-              </div>
-
-              <div>
-                <label class="block text-xs font-kanit text-slate-300 mb-1">หน่วยเก่า (kWh) <span class="text-red-400">*</span></label>
-                <input type="number" step="any" id="unitOldInput" required placeholder="กรอกหน่วยเก่า" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-amber-300 font-mono text-sm font-bold focus:outline-none transition">
-              </div>
-            </div>
-            <input type="file" id="meterOcrOldInput" accept="image/*" capture="environment" class="hidden" onchange="handleMeterOCR(event, 'old')">
-            <button type="button" onclick="document.getElementById('meterOcrOldInput').click()" class="w-full mt-2 bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/50 text-amber-200 py-2.5 px-3 rounded-xl text-sm font-kanit"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>ถ่ายภาพ / เลือกรูป เพื่อให้ AI อ่าน PEA เก่าและหน่วย</button>
-            <p id="meterOcrOldStatus" class="text-xs text-slate-400 mt-1" aria-live="polite">OCR ประมวลผลภาพภายในเครื่อง โปรดตรวจสอบตัวเลขก่อนบันทึก</p>
-          </div>
-
-          <!-- ช่องที่ 2: PEA ใหม่ & หน่วยใหม่ -->
-          <div class="bg-slate-900/90 border border-emerald-500/40 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <label class="text-sm font-kanit text-emerald-400 flex items-center gap-2 font-bold">
-                <i class="fa-solid fa-sparkles"></i> ช่องที่ 2: PEA ใหม่
-              </label>
-              <button type="button" onclick="openBarcodeScannerModal('new')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-kanit font-medium flex items-center gap-1.5 transition shadow">
-                <i class="fa-solid fa-expand"></i> สแกนบาร์โค้ด PEA ใหม่
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-kanit text-slate-300 mb-1">รหัสบาร์โค้ด PEA ใหม่ <span class="text-red-400">*</span></label>
-                <input type="text" id="barcodeNewInput" required placeholder="สแกนหรือกรอกบาร์โค้ด PEA ใหม่" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-emerald-300 font-mono text-sm font-bold focus:outline-none transition">
-              </div>
-
-              <div>
-                <label class="block text-xs font-kanit text-slate-300 mb-1">หน่วยใหม่ (kWh) <span class="text-red-400">*</span></label>
-                <input type="number" step="any" id="unitNewInput" required placeholder="กรอกหน่วยใหม่" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-emerald-300 font-mono text-sm font-bold focus:outline-none transition">
-              </div>
-            </div>
-            <input type="file" id="meterOcrNewInput" accept="image/*" capture="environment" class="hidden" onchange="handleMeterOCR(event, 'new')">
-            <button type="button" onclick="document.getElementById('meterOcrNewInput').click()" class="w-full mt-2 bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-200 py-2.5 px-3 rounded-xl text-sm font-kanit"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>ถ่ายภาพ / เลือกรูป เพื่อให้ AI อ่าน PEA ใหม่และหน่วย</button>
-            <p id="meterOcrNewStatus" class="text-xs text-slate-400 mt-1" aria-live="polite">OCR ประมวลผลภาพภายในเครื่อง โปรดตรวจสอบตัวเลขก่อนบันทึก</p>
-          </div>
-
-          <!-- แนบภาพถ่าย (ถ้ามี) -->
-          <div>
-            <label class="block text-xs font-kanit text-slate-300 mb-1">
-              <i class="fa-solid fa-camera text-pea-400 me-1"></i> ถ่ายภาพประกอบการบันทึก (ตัวเลือกเสริม)
-            </label>
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageCapture(event)">
-            
-            <div class="flex flex-col gap-2">
-              <button type="button" onclick="document.getElementById('cameraInput').click()" class="w-full bg-slate-800 hover:bg-slate-700 border border-pea-500/40 text-slate-200 hover:text-white py-2.5 px-4 rounded-xl font-kanit text-sm flex items-center justify-center gap-2 transition shadow-inner">
-                <i class="fa-solid fa-camera-retro text-lg text-pea-gold"></i>
-                <span>ถ่ายภาพมิเตอร์ประกอบ</span>
-              </button>
-
-              <div id="imagePreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 p-2 text-center">
-                <img id="imagePreview" src="" alt="Captured Meter" class="max-h-40 mx-auto rounded-lg object-contain">
-                <button type="button" onclick="removeCapturedImage()" class="absolute top-3 right-3 bg-red-600/80 hover:bg-red-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-md">
-                  <i class="fa-solid fa-xmark"></i>
-                </button>
-                <p id="imageFileName" class="text-[11px] text-slate-400 mt-1 font-mono truncate px-2"></p>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-kanit text-slate-300 mb-1">
-              <i class="fa-solid fa-comment-dots text-slate-400 me-1"></i> หมายเหตุเพิ่มเติม
-            </label>
-            <textarea id="noteInput" rows="2" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)" class="w-full bg-slate-900/90 border border-slate-700 focus:border-pea-400 rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-1 focus:ring-pea-400 transition"></textarea>
-          </div>
-
-          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-kanit text-slate-300 flex items-center gap-1">
-                <i class="fa-solid fa-location-dot text-red-400"></i> พิกัดตำแหน่ง GPS ปัจจุบัน (เรียลไทม์)
-              </label>
-              <span id="gpsLiveStatus" class="text-xs text-emerald-400 font-kanit flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> กำลังติดตามตำแหน่ง...
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="latInput" readonly placeholder="Latitude" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-300 font-mono text-center">
-              <input type="text" id="lngInput" readonly placeholder="Longitude" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-300 font-mono text-center">
-            </div>
-
-            <div id="mapLinkPreview" class="text-center pt-1">
-              <span class="text-xs text-slate-500 font-kanit">กำลังค้นหาตำแหน่ง GPS...</span>
-            </div>
-          </div>
-
-          <button id="btnSubmitForm" type="submit" class="w-full bg-gradient-to-r from-pea-600 via-pea-500 to-purple-600 hover:from-pea-700 hover:to-purple-700 text-white font-kanit font-bold text-base py-3.5 rounded-xl shadow-lg shadow-pea-600/30 hover:shadow-pea-600/50 flex items-center justify-center gap-2 transition transform active:scale-95">
-            <i class="fa-solid fa-circle-check text-pea-gold"></i>
-            <span>ยืนยัน</span>
-          </button>
-        </form>
-      </section>
-
-      <!-- แสดงแผนที่จุดปฏิบัติงาน -->
-      <section class="lg:col-span-5 space-y-4 flex flex-col">
-        <div class="glass-card rounded-2xl p-4 border border-slate-700/80 flex-1 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="font-kanit font-bold text-slate-200 text-sm flex items-center gap-2">
-              <i class="fa-solid fa-map-location-dot text-pea-glow"></i> แผนที่จุดบันทึกพิกัด PEA เก่า / ใหม่
-            </h4>
-            <span id="gpsAccuracyBadge" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">GPS Ready</span>
-          </div>
-
-          <div class="relative w-full flex-1 min-h-[300px] rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex items-center justify-center">
-            <iframe id="googleMapIframe" class="w-full h-full border-0 absolute inset-0" src="about:blank" loading="lazy"></iframe>
-            <div id="mapPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 bg-slate-950 text-center">
-              <i class="fa-solid fa-earth-asia text-4xl text-slate-700 mb-2 animate-bounce"></i>
-              <p class="text-xs text-slate-400 font-kanit">อนุญาตเปิดใช้งาน GPS พิกัดจุดบันทึกจะแสดงบนแผนที่ Google Maps 🗺️</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- ตารางแสดงข้อมูลที่บันทึก -->
-    <section class="glass-card rounded-2xl p-5 border border-slate-700/80">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-800">
-        <div>
-          <h3 class="font-kanit font-bold text-lg text-white flex items-center gap-2">
-            <i class="fa-solid fa-table-list text-pea-gold"></i> รายการข้อมูลที่บันทึกแล้ว
-          </h3>
-          <p class="text-xs text-slate-400">แสดงข้อมูล PEA เก่า / PEA ใหม่ โดย 1 การกดยืนยัน = 1 แถว พร้อมวัน เดือน ปี เวลา และพิกัด</p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="confirmClearAllData()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-2 rounded-xl text-xs font-kanit transition flex items-center gap-1.5">
-            <i class="fa-solid fa-trash-can"></i> ล้างรายการ
-          </button>
-          <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-kanit font-bold shadow-md hover:shadow-emerald-600/40 transition flex items-center gap-2">
-            <i class="fa-solid fa-file-excel text-base"></i>
-            <span>บันทึกลง .xls เมื่อข้อมูลครบ</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto rounded-xl border border-slate-800">
-        <table class="w-full text-left border-collapse text-xs md:text-sm">
-          <thead>
-            <tr class="bg-slate-900/90 text-slate-300 font-kanit border-b border-slate-800">
-              <th class="p-3 text-center w-12">#</th>
-              <th class="p-3 text-center">วัน</th>
-              <th class="p-3 text-center">เดือน</th>
-              <th class="p-3 text-center">ปี</th>
-              <th class="p-3 text-center">เวลา</th>
-              <th class="p-3 font-bold text-amber-400">PEA เก่า</th>
-              <th class="p-3 font-bold text-amber-300">หน่วยเก่า</th>
-              <th class="p-3 font-bold text-emerald-400">PEA ใหม่ / หน่วยใหม่ (รวมทั้งหมดในจุดนี้)</th>
-              <th class="p-3">พิกัด Lat, Long</th>
-              <th class="p-3 text-center">แผนที่ 🗺️</th>
-              <th class="p-3">หมายเหตุ</th>
-              <th class="p-3 text-center w-12">ลบ</th>
-            </tr>
-          </thead>
-          <tbody id="dataTableBody" class="divide-y divide-slate-800/60 text-slate-300 font-sarabun"></tbody>
-        </table>
-      </div>
-
-      <div id="emptyTableNotice" class="text-center py-10 text-slate-500 font-kanit">
-        <i class="fa-solid fa-box-open text-3xl mb-2 text-slate-600"></i>
-        <p>ยังไม่มีรายการข้อมูลที่บันทึกไว้ในระบบ</p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal สำหรับกล้องสแกนบาร์โค้ด -->
-  <div id="barcodeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-lg w-full rounded-2xl p-5 border border-blue-500/40 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h3 id="barcodeModalTitle" class="font-kanit font-bold text-lg text-blue-400 flex items-center gap-2">
-          <i class="fa-solid fa-barcode"></i> สแกนบาร์โค้ดผ่านกล้อง
-        </h3>
-        <button onclick="closeBarcodeScannerModal()" class="text-slate-400 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-
-      <div class="relative bg-black rounded-xl overflow-hidden border-2 border-pea-500/50 h-72 sm:h-80 flex items-center justify-center shadow-inner">
-        <video id="barcodeVideo" class="w-full h-full object-cover" playsinline muted></video>
-        <canvas id="barcodeScanCanvas" class="hidden"></canvas>
-        <div class="absolute inset-x-5 sm:inset-x-10 top-1/2 -translate-y-1/2 h-24 sm:h-28 border-2 border-pea-gold rounded-xl pointer-events-none shadow-[0_0_0_9999px_rgba(0,0,0,.28)]">
-          <div class="absolute left-0 right-0 top-1/2 h-0.5 bg-pea-gold/90 shadow-[0_0_12px_#ffd100] animate-pulse"></div>
-          <span class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] bg-pea-900/90 text-pea-gold px-3 py-1 rounded-full border border-pea-gold/40 font-kanit">
-            จัดบาร์โค้ดให้อยู่ในกรอบ • ถือให้นิ่ง
-          </span>
-        </div>
-        <div id="barcodeScannerStatus" class="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] bg-black/70 text-white px-3 py-1 rounded-full font-kanit">
-          กำลังเตรียมกล้อง...
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 pt-2">
-        <button type="button" onclick="toggleScannerTorch()" id="btnTorch" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-kanit border border-slate-700">
-          <i class="fa-solid fa-bolt"></i> ไฟช่วยสแกน
-        </button>
-        <button type="button" onclick="focusBarcodeCamera()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-kanit border border-slate-700">
-          <i class="fa-solid fa-crosshairs"></i> โฟกัสใหม่
-        </button>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeBarcodeScannerModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-kanit">
-          ปิดหน้าต่าง
-        </button>
-      </div>
-    </div>
+<div id="cam" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="camtop"><span id="camTitle"></span><button class="btn sm" id="close" style="background:rgba(59,22,89,.85)">ปิด</button></div>
+  <div id="camErr" hidden>
+    <b>เปิดกล้องในหน้านี้ไม่ได้</b>
+    <span>ใช้กล้องหลักของเครื่องถ่ายภาพแทนได้</span>
+    <label class="btn" for="file">ถ่ายด้วยกล้องของเครื่อง</label>
   </div>
+  <input type="file" id="file" accept="image/*" capture="environment" hidden>
+  <div class="cbar"><span></span><button class="shoot" id="shoot" aria-label="ถ่ายภาพ"></button><span style="width:40px"></span></div>
+</div>
+<div id="ok" hidden>
+  <div class="okbox" role="dialog" aria-modal="true" aria-labelledby="okt">
+    <div class="okic"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 id="okt">ส่งไฟล์ PNG เรียบร้อยแล้ว</h2>
+    <p>ไฟล์ถูกส่งไปยังแอปที่เลือก หากเลือก Google Drive ให้ตรวจสอบไฟล์ในโฟลเดอร์ปลายทาง</p>
+    <ul id="okl"></ul>
+    <div class="okbtn"><button class="btn" id="oknew">เริ่มงานใหม่ (ล้างข้อมูล)</button><button class="btn sec" id="okclose">ปิด</button></div>
+  </div>
+</div>
+<div id="fp" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="เลือกโฟลเดอร์เก็บงาน"><h2 style="margin:0">เลือกโฟลเดอร์เก็บงาน</h2><div id="fl"></div><div class="nf"><input type="text" id="nfi" placeholder="ชื่อโฟลเดอร์ใหม่"><button class="btn sm" id="nfb">สร้าง</button></div><button class="btn sec sm" id="fx">ปิด</button></div></div>
+<div id="fo" hidden><div class="fbox" role="dialog" aria-modal="true" aria-label="ใช้ Folax อ่านเลข"><h2 style="margin:0">ใช้ Folax อ่านเลข</h2>
+<ol class="note" style="margin:0;padding-left:20px"><li>กด คัดลอกคำสั่งสำหรับ Folax แล้วกด แชร์รูปไป Folax เลือก Folax ถ้ามีในรายการ หรือเปิดรูปค้างไว้บนหน้าจอ</li><li>เปิดแชท Folax วางคำสั่งที่คัดลอกไว้พร้อมรูป (หรือเรียก Folax ด้วยปุ่มเพาเวอร์ค้างไว้แล้วใช้ Smart Touch)</li><li>คัดลอกข้อความที่ได้ แล้วกด วางจากคลิปบอร์ด</li><li>กด นำเลขเข้าช่อง</li></ol>
+<div class="aib"><button class="btn sm" id="focp">คัดลอกคำสั่งสำหรับ Folax</button><button class="btn sm sec" id="fosh">แชร์รูปไป Folax</button><button class="btn sm sec" id="fopa">วางจากคลิปบอร์ด</button></div>
+<textarea id="fot" rows="4" placeholder="วางข้อความจาก Folax ที่นี่"></textarea>
+<div class="aib"><button class="btn sm" id="foin">นำเลขเข้าช่อง</button><button class="btn sm sec" id="fox">ปิด</button></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    let meterRecords = [];
-    let currentImageBase64 = null;
-    let currentImageFileName = "";
-    let currentLat = null;
-    let currentLng = null;
-    let watchPositionId = null;
-    let localDirHandle = null;
-    let codeReader = null;
-    let scanTarget = 'old';
-    let barcodeStream = null;
-    let barcodeDetector = null;
-    let nativeScanTimer = null;
-    let lastScanText = '';
-    let scanConfirmCount = 0;
-    let torchEnabled = false;
-    let scanBusy = false;
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const L={before:"ก่อนทำ",after:"หลังทำ"};
+const S={before:{},after:{}};
+let stream=null,cur=null,pp=Promise.resolve(null),DL=null,tt;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+document.fonts&&document.fonts.load("600 20px Sarabun");
 
-    window.addEventListener('DOMContentLoaded', () => {
-      startLiveClock();
-      loadSavedDataFromStorage();
-      startContinuousGPSTracking();
-      updateDashboard();
-      initBarcodeScanner();
-      initGoogleDriveAuth();
-      loadGooglePickerApi();
-      const savedDriveFolderId = localStorage.getItem('PEA_GOOGLE_DRIVE_FOLDER_ID');
-      const savedDriveFolderName = localStorage.getItem('PEA_GOOGLE_DRIVE_FOLDER_NAME');
-      if (savedDriveFolderId) { 
-        googleDriveFolderId = savedDriveFolderId; 
-        googleDriveFolderName = savedDriveFolderName || ''; 
-        const folderEl = document.getElementById('googleDriveFolderText'); 
-        if (folderEl) folderEl.textContent = googleDriveFolderName || 'โฟลเดอร์ที่เลือกไว้'; 
-      }
+["before","after"].forEach(k=>$("#grid").insertAdjacentHTML("beforeend",`
+<section class="card panel ${k}">
+  <div class="ph"><span class="tag">${L[k]}</span><button class="btn sm" id="b_${k}"><svg width="20" height="20"><use href="#cam-i"/></svg><span>ถ่ายรูป</span></button></div>
+  <div class="view">
+    <div class="empty" id="e_${k}"><svg width="44" height="44"><use href="#cam-i"/></svg><div>ยังไม่มีรูป${L[k]}</div></div>
+    <canvas id="cv_${k}" hidden></canvas>
+  </div>
+  <div class="two"><label class="f">เลข PEA<input type="text" id="n_${k}" placeholder="เลข PEA" autocomplete="off"></label><label class="f">เลขหน่วยมิเตอร์<input type="text" id="u_${k}" inputmode="decimal" placeholder="kWh" autocomplete="off"></label></div>
+  <label class="f">ประเภทมิเตอร์ (แอมป์)<select id="r_${k}"><option value="">อัตโนมัติ (ให้ AI อ่าน)</option><option value="5(15)">5(15) ไม่อ่านเลขหลังจุด</option><option value="15(45)">15(45) อ่านเลขครบ</option><option value="5(100)">5(100) อ่านเลขครบ</option></select></label>
+  <div class="aib"><button class="btn sm sec" id="ar_${k}" disabled>อ่านเลขด้วย OCR ในเครื่อง</button><button class="btn sm sec" id="fx_${k}" disabled>เปิดใช้งาน Folax</button><span id="ai_${k}"></span></div>
+  <div class="pos"><svg width="18" height="18"><use href="#pin"/></svg><span id="p_${k}">ยังไม่มีพิกัด</span></div>
+</section>`));
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3500)}
+function chip(id,st){const d=$("#d_"+id);if(d)d.className="dot "+(st==="granted"?"ok":st==="denied"?"no":"");const c=$("#c_"+id);c.className="chip "+(st==="granted"?"ok":st==="denied"?"no":"");c.textContent=st==="granted"?"อนุญาตแล้ว":st==="denied"?"ถูกปฏิเสธ":"ยังไม่ได้อนุญาต"}
+async function watch(){for(const [n,id] of [["camera","cam"],["geolocation","geo"]]){try{const p=await navigator.permissions.query({name:n});chip(id,p.state);p.onchange=()=>chip(id,p.state)}catch(e){}}}
+watch();
+
+function getPos(){return new Promise(r=>{
+  if(!navigator.geolocation)return r(null);
+  navigator.geolocation.getCurrentPosition(p=>{chip("geo","granted");r({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},
+  e=>{if(e.code===1)chip("geo","denied");r(null)},{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+
+$("#rg").onclick=async()=>{const p=await getPos();toast(p?"อนุญาตตำแหน่งแล้ว":"ขอตำแหน่งไม่สำเร็จ ตรวจสอบสิทธิ์ตำแหน่งในเบราว์เซอร์")};
+$("#rc").onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});s.getTracks().forEach(t=>t.stop());chip("cam","granted");toast("อนุญาตกล้องแล้ว")}catch(e){chip("cam","denied");toast("เปิดกล้องไม่ได้ ตรวจสอบสิทธิ์กล้องในเบราว์เซอร์")}};
+
+async function openCam(k){
+  cur=k;$("#camTitle").textContent="ถ่ายรูป"+L[k];$("#cam").hidden=false;$("#camErr").hidden=true;$("#shoot").disabled=true;pp=getPos();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$("#vid");v.srcObject=stream;await v.play();chip("cam","granted");$("#shoot").disabled=false;
+  }catch(e){chip("cam","denied");$("#camErr").hidden=false}
+}
+function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#vid").srcObject=null;$("#cam").hidden=true}
+function take(k,c){const o={img:c,t:new Date(),pos:undefined};S[k]=o;if(gkey()||(AIOK&&SMP)){$('#n_'+k).value='';$('#u_'+k).value='';$('#r_'+k).value=''}render(k);readLocalOCR(k,true);pp.then(p=>{o.pos=p;if(S[k]===o)render(k)})}
+$("#shoot").onclick=()=>{const v=$("#vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const k=cur;closeCam();take(k,c)};
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const k=cur;closeCam();
+  try{const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);take(k,c)}catch(x){toast("อ่านไฟล์ภาพไม่ได้")}};
+$("#close").onclick=closeCam;
+["before","after"].forEach(k=>{$("#b_"+k).onclick=()=>openCam(k);$("#ar_"+k).onclick=()=>readLocalOCR(k,true);$("#n_"+k).oninput=$("#u_"+k).oninput=()=>S[k].img&&render(k);$("#r_"+k).onchange=()=>{const u=$("#u_"+k);u.value=applyRule($("#r_"+k).value,u.value);S[k].img&&render(k)}});
+
+const fmt=d=>d.toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"medium"});
+function paint(k,c){
+  const s=S[k],im=s.img;c.width=im.width;c.height=im.height;
+  const x=c.getContext("2d");x.drawImage(im,0,0);
+  const f=Math.max(18,Math.round(im.width/40)),pad=f*.8,n=$("#n_"+k).value.trim();
+  const rt=$("#r_"+k).value,u=applyRule(rt,$("#u_"+k).value.trim());const lines=[L[k]+(rt?"  มิเตอร์ "+rt:""),"PEA "+(n||"-")+"   หน่วย "+(u||"-")+" kWh",
+    s.pos===undefined?"กำลังหาพิกัด...":s.pos?`พิกัด ${s.pos.lat.toFixed(6)}, ${s.pos.lon.toFixed(6)} (±${Math.round(s.pos.acc)} ม.)`:"ไม่พบพิกัด",
+    fmt(s.t)];
+  const lh=f*1.5,h=lines.length*lh+pad*2;
+  x.fillStyle="rgba(59,22,89,.85)";x.fillRect(0,im.height-h,im.width,h);
+  x.fillStyle="#b983f0";x.fillRect(0,im.height-h,f*.35,h);
+  x.fillStyle="#fff";x.textBaseline="top";
+  lines.forEach((t,i)=>{x.fillStyle=i===1?"#f1d894":"#fff";x.font=`${i===1?600:i?400:600} ${i===1?f*1.25:i?f*.85:f}px Sarabun,"Noto Sans Thai",sans-serif`;x.fillText(t,pad+f*.35,im.height-h+pad+i*lh)});
+}
+function render(k){
+  const s=S[k],has=!!s.img,c=$("#cv_"+k),p=$("#p_"+k);
+  $("#e_"+k).hidden=has;c.hidden=!has;if(has)paint(k,c);
+  $("#b_"+k).lastElementChild.textContent=has?"ถ่ายใหม่":"ถ่ายรูป";$("#ar_"+k).disabled=!has;$("#fx_"+k).disabled=!has;
+  if(!has)p.textContent="ยังไม่มีพิกัด";
+  else if(s.pos===undefined)p.textContent="กำลังหาพิกัด...";
+  else if(!s.pos)p.textContent="ไม่พบพิกัด ตรวจสอบสิทธิ์ตำแหน่ง";
+  else{p.textContent=`${s.pos.lat.toFixed(6)}, ${s.pos.lon.toFixed(6)} (±${Math.round(s.pos.acc)} ม.)`;
+    const a=document.createElement("a");a.href=`https://www.google.com/maps?q=${s.pos.lat},${s.pos.lon}`;a.target="_blank";a.rel="noopener";a.textContent="ดูแผนที่";p.append(a)}
+  const any=S.before.img||S.after.img;$("#save").disabled=!any;$("#drive").disabled=!any;
+}
+
+const z=n=>String(n).padStart(2,"0");
+const stampName=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+let seq=0;try{seq=parseInt(localStorage.getItem("pea_seq"))||0}catch(e){}
+const pad=n=>String(n).padStart(2,"0");
+const nx=()=>{$("#nx").textContent=pad(seq+1)+".png"};
+const commit=n=>{if(n>seq)seq=n;try{localStorage.setItem("pea_seq",String(seq))}catch(e){}nx()};
+nx();
+async function files(){
+  const out=[];
+  for(const k of ["before","after"]){const s=S[k];if(!s.img)continue;
+    const c=document.createElement("canvas");paint(k,c);
+    const blob=c;
+    const n=($("#n_"+k).value.trim()||"nonumber").replace(/[\\/:*?"<>|\s]+/g,"_");
+    out.push({k,blob});}
+  ["before","after"].forEach(k=>{if(S[k].img)learn(k)});
+  if(["before","after"].some(k=>S[k].img&&!$("#n_"+k).value.trim()))toast("ยังไม่ได้กรอกหมายเลขในบางรูป");
+  return [await combine(out.map(o=>o.blob))];
+}
+async function combine(cs){
+  const g=18,side=cs.every(c=>c.height>c.width),pl=[];let W,H;
+  if(side){const h=Math.min(1400,...cs.map(c=>c.height));let px=g;cs.forEach(c=>{const w=Math.round(c.width*h/c.height);pl.push([px,g,w,h]);px+=w+g});W=px;H=h+2*g}
+  else{const w=Math.min(1400,...cs.map(c=>c.width));let py=g;cs.forEach(c=>{const h=Math.round(c.height*w/c.width);pl.push([g,py,w,h]);py+=h+g});W=w+2*g;H=py}
+  const o=document.createElement("canvas");o.width=W;o.height=H;const cx=o.getContext("2d");
+  cx.fillStyle="#3b1659";cx.fillRect(0,0,W,H);
+  cs.forEach((c,i)=>cx.drawImage(c,...pl[i]));
+  const blob=await new Promise(r=>o.toBlob(r,"image/png"));
+  return {blob,name:pad(seq+1)+".png"};
+}
+async function dl(f){
+  if(DL){try{await DL.save({filename:f.name,data:f.blob});commit(parseInt(f.name));return true}
+    catch(e){if(e.code==="rate_limited"){await sleep(1500);return dl(f)}return false}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.append(a);a.click();a.remove();commit(parseInt(f.name));return true;
+}
+$("#save").onclick=async()=>{let ok=0;const fs=await files();for(const f of fs)if(await dl(f))ok++;toast(ok?"บันทึกภาพรวมก่อนทำ-หลังทำแล้ว":"ยังไม่ได้บันทึกไฟล์")};
+$("#drive").onclick=async()=>{
+  if(MCP&&await gdUpload())return;
+  const list=(await files()).map(f=>new File([f.blob],f.name,{type:"image/png"}));
+  if(navigator.canShare&&navigator.canShare({files:list})){
+    try{await navigator.share({files:list,title:"PEA ภาพก่อนทำ-หลังทำ"});commit(parseInt(list[list.length-1].name));showOk(list.map(f=>f.name));return}catch(e){if(e.name==="AbortError")return}}
+  toast("เครื่องนี้แชร์ไฟล์ไม่ได้ ให้กดบันทึก PNG แล้วอัปโหลดผ่านปุ่มเปิด Google Drive");
+};
+$("#reset").onclick=()=>{["before","after"].forEach(k=>{S[k]={};$("#n_"+k).value="";$("#u_"+k).value="";$("#r_"+k).value="";$("#ai_"+k).textContent="";render(k)});toast("ล้างข้อมูลแล้ว")};
+
+function showOk(names){const l=$("#okl");l.replaceChildren(...names.map(n=>{const li=document.createElement("li");li.textContent=n;return li}));$("#ok").hidden=false;$("#oknew").focus()}
+$("#okclose").onclick=()=>{$("#ok").hidden=true};
+$("#oknew").onclick=()=>{$("#ok").hidden=true;$("#reset").click()};
+const pp_=$("#ppanel"),pb=$("#pbtn");
+const tp=o=>{pp_.hidden=!o;pb.setAttribute("aria-expanded",o)};
+pb.onclick=()=>tp(pp_.hidden);
+document.addEventListener("click",e=>{if(!e.target.closest(".permbox"))tp(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){tp(false);$("#ok").hidden=true}});
+const GDN='Google Drive';let MCP=null,SMP=null,AIOK=false,FA=false,GD={id:'',name:''};
+try{GD=JSON.parse(localStorage.getItem('pea_gd'))||GD}catch(e){}
+const U=async n=>{try{return await claude.use(n)}catch(e){return null}};
+function gdShow(ok){$('#gdn').textContent=GD.id?GD.name:'ยังไม่ได้เลือกโฟลเดอร์';const c=$('#gds');c.className='chip'+(GD.id||ok?' ok':'');c.textContent=GD.id?'เลือกแล้ว':ok?'เชื่อมต่อแล้ว':'ยังไม่ได้เชื่อมต่อ'}
+function gdErr(e){const c=e&&e.code;toast(c==='server_not_connected'?'ยังไม่ได้เพิ่ม Google Drive ในบัญชี Claude (ตั้งค่า > Connectors)':c==='needs_reauth'?'การเชื่อมต่อ Google Drive หมดอายุ ต้องเชื่อมใหม่':(c==='approval_required'||c==='not_granted')?'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Google Drive':'เชื่อมต่อ Google Drive ไม่สำเร็จ ลองอีกครั้ง')}
+const rows=p=>(Array.isArray(p)?p:p&&(p.files||p.items||p.results))||[];
+function pick(f){GD={id:f.id,name:f.name||'โฟลเดอร์'};try{localStorage.setItem('pea_gd',JSON.stringify(GD))}catch(e){}gdShow(true);$('#fp').hidden=true;toast('เลือกโฟลเดอร์ '+GD.name)}
+async function gdOpen(){
+  if(!MCP){toast('ต้องเปิดหน้านี้ผ่าน claude.ai จึงจะเชื่อมต่อ Google Drive ได้');return}
+  $('#fp').hidden=false;$('#fl').textContent='กำลังโหลดโฟลเดอร์...';
+  try{
+    const r=await MCP.callTool(GDN,'search_files',{query:"mimeType = 'application/vnd.google-apps.folder'",pageSize:40,orderBy:'modifiedTime desc',excludeContentSnippets:true});
+    const fs=rows(r.payload).map(f=>({id:f.id||f.fileId,name:f.title||f.name})).filter(f=>f.id);
+    gdShow(true);const box=$('#fl');box.replaceChildren();
+    if(!fs.length)box.textContent='ยังไม่พบโฟลเดอร์ สร้างโฟลเดอร์ใหม่ด้านล่างได้';
+    fs.forEach(f=>{const b=document.createElement('button');b.textContent='📁 '+(f.name||'(ไม่มีชื่อ)');b.onclick=()=>pick(f);box.append(b)});
+  }catch(e){$('#fp').hidden=true;gdErr(e)}
+}
+$('#gdc').onclick=gdOpen;$('#fx').onclick=()=>{$('#fp').hidden=true};
+$('#nfb').onclick=async()=>{const n=$('#nfi').value.trim();if(!n||!MCP)return;
+  try{const r=await MCP.callTool(GDN,'create_file',{title:n,mimeType:'application/vnd.google-apps.folder'});const p=r.payload||{},id=p.id||p.fileId;
+    if(!id){toast('สร้างโฟลเดอร์แล้ว แต่อ่านรหัสไม่ได้ ลองเลือกจากรายการ');return}
+    $('#nfi').value='';pick({id,name:n})}catch(e){gdErr(e)}};
+async function gdUpload(){
+  if(!GD.id){gdOpen();return true}
+  if(!FA)return false;
+  const [f]=await files();toast('กำลังอัปโหลดไป Google Drive...');
+  try{
+    await MCP.callTool(GDN,'create_file',{title:f.name,base64Content:{$file:{data:f.blob,name:f.name,type:'image/png'}},contentMimeType:'image/png',parentId:GD.id,disableConversionToGoogleType:true});
+    commit(parseInt(f.name));showOk([f.name+' → '+GD.name]);
+  }catch(e){gdErr(e)}
+  return true;
+}
+
+// Local OCR: image recognition runs in this browser on this device.
+// Tesseract.js and the English model are downloaded on first use and may be cached by the browser.
+let localOcrWorker=null, localOcrLoading=null;
+async function getLocalOcrWorker(){
+  if(localOcrWorker)return localOcrWorker;
+  if(localOcrLoading)return localOcrLoading;
+  localOcrLoading=(async()=>{
+    if(!window.Tesseract)throw new Error('โหลดไลบรารี OCR ไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วเปิดหน้าใหม่');
+    const cdn='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/';
+    const w=await Tesseract.createWorker('eng',1,{
+      workerPath:cdn+'worker.min.js',
+      langPath:'https://tessdata.projectnaptha.com/4.0.0',
+      corePath:cdn+'tesseract-core.wasm.js',
+      logger:m=>{if(m.status==='recognizing text'){$('#ocrState').textContent='OCR ในเครื่อง: '+Math.round((m.progress||0)*100)+'%'}}
     });
+    await w.setParameters({tessedit_char_whitelist:'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.-()/ ',preserve_interword_spaces:'1'});
+    localOcrWorker=w;$('#ocrState').textContent='OCR ในเครื่อง: พร้อมใช้งาน';return w;
+  })().finally(()=>{localOcrLoading=null});
+  return localOcrLoading;
+}
+function prepareOcrCanvas(source){
+  const scale=Math.min(2.2,1800/Math.max(source.width,source.height));
+  const c=document.createElement('canvas');c.width=Math.round(source.width*scale);c.height=Math.round(source.height*scale);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(source,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){const v=(d[i]*.299+d[i+1]*.587+d[i+2]*.114);const z=Math.max(0,Math.min(255,(v-118)*1.55+128));d[i]=d[i+1]=d[i+2]=z;}
+  x.putImageData(im,0,0);return c;
+}
+function parseLocalOcr(text,lines,k){
+  const clean=t=>dig(String(t||'')).replace(/[^0-9A-Za-z().,/-]/g,'');
+  const lineText=(lines||[]).map(l=>String(l.text||'')).filter(Boolean);
+  const all=lineText.join('\n')+'\n'+String(text||'');
+  const peaCandidates=[];
+  for(const line of lineText){
+    const matches=clean(line).match(/[0-9]{8,14}/g)||[];
+    matches.forEach(v=>peaCandidates.push({v,score:/pea|serial|no\.?/i.test(line)?2:1,conf:line.confidence||0}));
+  }
+  const known=LR.known||[];
+  let pea=peaCandidates.sort((a,b)=>(known.includes(b.v)?4:0)+b.score+b.conf/100-((known.includes(a.v)?4:0)+a.score+a.conf/100))[0]?.v||'';
+  if(!pea){
+    const m=clean(all).match(/[0-9]{8,14}/g)||[];
+    pea=m.sort((a,b)=>(known.includes(b)?1:0)-(known.includes(a)?1:0))[0]||'';
+  }
+  let unit='';
+  const kwhLine=lineText.find(x=>/k\\s*w\\s*h|unit|reading/i.test(x));
+  if(kwhLine){
+    const nums=clean(kwhLine).match(/[0-9]{3,8}(?:[.,][0-9])?/g)||[];
+    unit=nums.sort((a,b)=>b.length-a.length)[0]||'';
+  }
+  if(!unit){
+    const candidates=[];
+    lineText.forEach(line=>{
+      if(/[0-9]{8,14}/.test(clean(line)))return;
+      (clean(line).match(/[0-9]{4,7}(?:[.,][0-9])?/g)||[]).forEach(v=>candidates.push({v,conf:0}));
+    });
+    unit=candidates.sort((a,b)=>b.v.length-a.v.length)[0]?.v||'';
+  }
+  const rt=normRating($('#r_'+k).value)||normRating(all);
+  return {pea:cleanPea(pea),unit:applyRule(rt,cleanUnit(unit)),rating:rt,raw:all};
+}
+async function readLocalOCR(k,force){
+  const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
+  st.textContent='กำลังเตรียม OCR ในเครื่อง...';$('#ar_'+k).disabled=true;
+  try{
+    const worker=await getLocalOcrWorker();
+    if(S[k]!==s)return;
+    st.textContent='กำลังอ่านตัวเลขจากภาพบนเครื่อง...';
+    const processed=prepareOcrCanvas(s.img);
+    const {data}=await worker.recognize(processed);
+    const o=parseLocalOcr(data.text,data.lines,k);
+    if(S[k]!==s)return;
+    s.ai={pea:o.pea,unit:o.unit,source:'local-ocr'};
+    if(o.rating&&!$('#r_'+k).value)$('#r_'+k).value=o.rating;
+    if(o.pea&&(force||!$('#n_'+k).value.trim()))$('#n_'+k).value=o.pea;
+    if(o.unit&&(force||!$('#u_'+k).value.trim()))$('#u_'+k).value=o.unit;
+    const confidence=Math.round((data.confidence||0));
+    st.textContent=(o.pea||o.unit?'OCR ในเครื่องอ่านได้ — ':'OCR ยังไม่พบตัวเลข — ')+
+      'PEA: '+(o.pea||'ไม่พบ')+' | หน่วย: '+(o.unit||'ไม่พบ')+
+      ' | ความมั่นใจภาพรวม '+confidence+'% · โปรดตรวจสอบกับหน้ามิเตอร์ก่อนบันทึก';
+    if(!o.pea&&!o.unit)st.textContent+=' แนะนำถ่ายภาพให้เห็นป้าย PEA และหน้าปัดชัดเจน';
+    render(k);
+  }catch(e){st.textContent=(e&&e.message)||'OCR ไม่สำเร็จ กรุณาลองใหม่หรือกรอกเอง';toast(st.textContent)}
+  finally{$('#ar_'+k).disabled=!S[k]||!S[k].img}
+}
 
-    /* ================= ฟังก์ชันสำหรับระบุประเภทมิเตอร์ ================= */
-    function setMeterType(typeVal) {
-      const noteInput = document.getElementById('noteInput');
-      if (noteInput.value.includes(`ประเภทมิเตอร์: ${typeVal}`)) return;
-      if (noteInput.value.trim() !== '') {
-        noteInput.value += ` | ประเภทมิเตอร์: ${typeVal}`;
-      } else {
-        noteInput.value = `ประเภทมิเตอร์: ${typeVal}`;
-      }
-      showSuccessAlert(`ระบุประเภทมิเตอร์: ${typeVal}`);
+async function readAI(k,force){
+  const s=S[k],st=$('#ai_'+k);if(!s||!s.img)return;
+  if(!gkey()&&(!AIOK||!SMP)){st.textContent='ยังไม่ได้ใส่ Gemini API Key กรอกเลขเองได้';return}
+  st.textContent='AI กำลังอ่านเลข...';
+  try{
+    const b=await jpg(s.img,1280);
+    const o=await smart(b,k);
+    const rt=normRating($('#r_'+k).value)||normRating(o&&o.rating),pe=cleanPea(o&&o.pea),un=applyRule(rt,cleanUnit(o&&o.unit));
+    if(S[k]!==s)return;s.ai={pea:pe,unit:un};if(rt&&!$('#r_'+k).value)$('#r_'+k).value=rt;
+    if(pe&&(force||!$('#n_'+k).value.trim()))$('#n_'+k).value=pe;
+    if(un&&(force||!$('#u_'+k).value.trim()))$('#u_'+k).value=un;
+    st.textContent=(pe||un)?lastEng+' อ่านเลขแล้ว ตรวจสอบก่อนบันทึก'+nearMsg(pe)+(o._note||'')+(rt?' | มิเตอร์ '+rt+(rt==='5(15)'?' (ไม่อ่านเลขหลังจุด)':''):''):'AI ไม่พบเลขในภาพ กรอกเองได้';
+    const nk=nearOf(pe);if(nk){const bt=document.createElement('button');bt.className='btn sm sec';bt.textContent='ใช้ '+nk;bt.onclick=()=>{$('#n_'+k).value=nk;render(k);bt.remove()};st.append(' ',bt)}
+    render(k);
+  }catch(e){st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':(e&&e.msg)||'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
+}
+let lastEng='AI';
+const LK='pea_learn';let LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[]};
+try{const j=JSON.parse(localStorage.getItem(LK));if(j&&j.ex&&j.known)LR=j}catch(e){}
+LR.units=LR.units||[];
+const lsave=()=>{try{localStorage.setItem(LK,JSON.stringify(LR))}catch(e){if(LR.ex.length){LR.ex.shift();lsave()}}};
+const dig=s=>String(s==null?'':s).replace(/[๐-๙]/g,c=>String.fromCharCode(c.charCodeAt(0)-3616));
+const cleanPea=v=>dig(v).replace(/[^0-9A-Za-z-]/g,'').toUpperCase();
+const cleanUnit=v=>dig(v).replace(/[^0-9.]/g,'');
+const normRating=v=>{const m=dig(v).match(/(\d+)\D+(\d+)/);const r=m?m[1]+'('+m[2]+')':'';return ['5(15)','15(45)','5(100)'].includes(r)?r:''};
+const applyRule=(r,u)=>r==='5(15)'?String(u).split('.')[0]:u;
+const ed1=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return d===1};
+const CF=['08','17','38','56','27','69','04','5S','0O','1I','8B','2Z'];
+const sub=(a,b)=>a===b?0:(CF.includes(a+b)||CF.includes(b+a))?.4:1;
+const wd=(a,b)=>{if(a.length!==b.length)return 9;let d=0;for(let i=0;i<a.length;i++)d+=sub(a[i],b[i]);return d};
+const nearOf=p=>{if(!p||LR.known.includes(p))return'';const z=LR.known.map(y=>[y,wd(y,p)]).filter(q=>q[1]<=1).sort((a,b)=>a[1]-b[1])[0];return z?z[0]:''};
+const nearMsg=p=>{const x=nearOf(p);return x?' (ใกล้เคียงเลขที่เคยบันทึก: '+x+')':''};
+const jpg=(c,m)=>{const r=Math.min(1,m/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.round(c.width*r);o.height=Math.round(c.height*r);o.getContext('2d').drawImage(c,0,0,o.width,o.height);return new Promise(res=>o.toBlob(res,'image/jpeg',.85))};
+const mode=a=>{const c={};a.forEach(v=>c[v]=(c[v]||0)+1);const e=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];return e?+e[0]:0};
+function plaus(pe,un,rt,x){
+  const th=[],en=[],add=(t,e)=>{th.push(t);en.push(e)},K=LR.known;
+  if(!pe)add('ไม่พบเลข PEA','no PEA number found');
+  else if(K.length>=5){
+    const m=mode(K.map(y=>y.length));
+    if(pe.length!==m)add('เลข PEA ควรมี '+m+' หลัก','PEA numbers normally have '+m+' characters');
+    if(K.filter(y=>/^\d+$/.test(y)).length/K.length>.8&&!/^\d+$/.test(pe))add('เลข PEA ปกติเป็นตัวเลขล้วน','PEA numbers are normally digits only');
+  }
+  if(!un)add('ไม่พบเลขหน่วย','no kWh reading found');
+  else{const h=LR.units.filter(y=>y.r===rt&&y.v);
+    if(h.length>=5){const m=mode(h.map(y=>y.v.split('.')[0].length));
+      if(un.split('.')[0].length!==m)add('มิเตอร์ประเภทนี้มักแสดงเลข '+m+' หลัก','meters of this type usually show '+m+' integer digits (keep leading zeros)')}}
+  const cf=Math.min(x&&x.pea_conf!=null?+x.pea_conf:1,x&&x.unit_conf!=null?+x.unit_conf:1);
+  if(cf<.75)add('AI ไม่มั่นใจ ('+Math.round(cf*100)+'%)','low confidence');
+  return{bad:th.length,th,en}}
+async function smart(b,k){
+  const sel=normRating($('#r_'+k).value);
+  const ev=x=>{const rt=sel||normRating(x&&x.rating);return plaus(cleanPea(x&&x.pea),applyRule(rt,cleanUnit(x&&x.unit)),rt,x)};
+  let o=await extract(b,k),e=ev(o);
+  if(e.bad&&(o.pea_alt||o.unit_alt)){const a={...o,pea:o.pea_alt||o.pea,unit:o.unit_alt||o.unit},e2=ev(a);if(e2.bad<e.bad){o=a;e=e2}}
+  if(e.bad){
+    try{const o2=await extract(b,k,'Your previous answer was '+JSON.stringify({pea:o.pea,unit:o.unit,rating:o.rating})+' but it looks implausible: '+e.en.join('; ')+'. Look again carefully, digit by digit.'),e2=ev(o2);if(e2.bad<=e.bad){o=o2;e=e2}}catch(x){}
+  }
+  o._note=e.th.length?' | โปรดตรวจ: '+e.th.join(', '):'';
+  return o}
+function buildPrompt(k){
+  let p='Read ONE electricity meter photo (Thailand, PEA). Extract ONLY two values and ignore everything else (serial numbers, dates, multipliers, brand, voltage, any other text). pea = the PEA equipment number on the meter label or sticker. unit = the energy reading (kWh) shown on the register, digits only. rating = the current rating printed on the meter faceplate, exactly one of "5(15)", "15(45)" or "5(100)" (null if none of these). Rule by rating: for 5(15) read ONLY the whole-number digits before the decimal point and ignore every digit after the point (the red or last decimal digit); for 15(45) and 5(100) read ALL digits shown, with a decimal point where the meter marks one. Return ONLY a JSON object {"pea": string or null, "unit": string or null, "rating": string or null, "pea_alt": string or null, "unit_alt": string or null, "pea_conf": number, "unit_conf": number}. *_conf is your probability from 0 to 1 that the value is exactly right. *_alt is your second most likely reading when any digit is ambiguous, else null. Read digit by digit and beware of look-alike digits (0/8, 1/7, 3/8, 5/6, 2/7). On a drum register, if a wheel sits between two digits, take the digit that is fully visible. Use null if not clearly visible. Never guess.';
+  const c={};LR.known.forEach(x=>c[x.length]=(c[x.length]||0)+1);const m=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(m&&LR.known.length>=3)p+=' PEA numbers confirmed earlier usually have '+m[0]+' characters (examples: '+LR.known.slice(-3).join(', ')+').';
+  const f=LR.fixes.slice(-8).map(x=>x.f+': AI read '+JSON.stringify(x.a)+' but the correct value was '+JSON.stringify(x.c));
+  if(f.length)p+=' Past mistakes to avoid: '+f.join('; ')+'.';
+  const rr=k&&normRating($('#r_'+k).value);if(rr)p+=' The meter rating is '+rr+'; apply the rule for that rating.';
+  return p}
+function shots(prompt){const ex=LR.ex.slice(-3);if(!ex.length)return[{text:prompt}];
+  const o=[{text:prompt+' Solved examples follow: each image is followed by its correct answer.'}];
+  ex.forEach(e=>o.push({inline_data:{mime_type:'image/jpeg',data:e.img.split(',')[1]}},{text:'Correct answer: '+JSON.stringify({pea:e.pea||null,unit:e.unit||null})}));
+  o.push({text:'Now read the next photo. Answer with JSON only.'});return o}
+function lrShow(){const c=$('#lrs');c.textContent=LR.n?'เรียนรู้ '+LR.n+' ภาพ (แม่น '+Math.round((LR.n-LR.fix)*100/LR.n)+'%)':'เรียนรู้ 0 ภาพ'}
+function learn(k){
+  const s=S[k];if(!s||!s.ai)return;
+  const pea=cleanPea($('#n_'+k).value),unit=cleanUnit($('#u_'+k).value);if(!pea&&!unit)return;
+  const sig=pea+'|'+unit;if(s.lsig===sig)return;s.lsig=sig;
+  const a=s.ai,badP=a.pea!==pea,badU=a.unit!==unit;LR.n++;
+  if(badP||badU){LR.fix++;
+    if(badP&&pea)LR.fixes.push({f:'PEA number',a:a.pea,c:pea});
+    if(badU&&unit)LR.fixes.push({f:'kWh reading',a:a.unit,c:unit});
+    LR.fixes=LR.fixes.slice(-20);
+    try{const c=document.createElement('canvas'),r=Math.min(1,640/Math.max(s.img.width,s.img.height));c.width=Math.round(s.img.width*r);c.height=Math.round(s.img.height*r);c.getContext('2d').drawImage(s.img,0,0,c.width,c.height);LR.ex.push({img:c.toDataURL('image/jpeg',.7),pea,unit});LR.ex=LR.ex.slice(-6)}catch(e){}}
+  if(pea&&!LR.known.includes(pea)){LR.known.push(pea);LR.known=LR.known.slice(-300)}
+  if(unit){LR.units.push({r:$('#r_'+k).value,v:unit});LR.units=LR.units.slice(-300)}
+  lsave();lrShow()}
+$('#lrc').onclick=()=>{LR={n:0,fix:0,ex:[],fixes:[],known:[],units:[]};lsave();lrShow();toast('ล้างข้อมูลที่เรียนรู้แล้ว')};lrShow();
+const lsg=k=>{try{return(localStorage.getItem(k)||'').trim()}catch(e){return''}};
+const prov=()=>lsg('pea_prov')==='custom'?'custom':'gemini';
+const cfg=()=>({u:lsg('pea_curl').replace(/\/+$/,''),k:lsg('pea_ckey'),m:lsg('pea_cmodel')});
+const gkey=()=>{if(prov()==='custom'){const c=cfg();return c.u&&c.m?'custom':''}return lsg('pea_gkey')},gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
+async function customCall(b,prompt){
+  const c=cfg(),u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+  let r;
+  try{r=await fetch(c.u+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(c.k?{'Authorization':'Bearer '+c.k}:{})},body:JSON.stringify({model:c.m,temperature:0,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+btoa(bin)}}]}]})})}
+  catch(e){if(AIOK&&SMP){lastEng='AI (Claude สำรอง)';return SMP.json(prompt,{images:[b],modelTier:'quick'})}throw{msg:'เชื่อมต่อบริการ AI ไม่ได้ (ถูกบล็อก หรือ URL ไม่ถูกต้อง) กรอกเลขเองได้'}}
+  if(!r.ok)throw{msg:(r.status===401||r.status===403)?'คีย์ไม่ถูกต้องหรือไม่มีสิทธิ์ (รหัส '+r.status+')':r.status===404?'ไม่พบ URL หรือชื่อโมเดล ตรวจการตั้งค่า (รหัส 404)':r.status===429?'ใช้เกินโควตา รอสักครู่แล้วลองใหม่':'บริการ AI ตอบกลับผิดพลาด (รหัส '+r.status+')'};
+  const j=await r.json(),tx=String((((j.choices||[])[0]||{}).message||{}).content||''),m=tx.match(/\{[\s\S]*\}/);
+  if(!m)throw{msg:'AI ตอบกลับในรูปแบบที่อ่านไม่ได้'};
+  lastEng='AI ('+c.m+')';return JSON.parse(m[0])}
+async function extract(b,k,extra){
+  const key=gkey(),prompt=buildPrompt(k)+(extra?' '+extra:'');
+  if(key&&prov()==='custom')return customCall(b,prompt);
+  if(key){
+    try{
+      const u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[...shots(prompt),{inline_data:{mime_type:'image/jpeg',data:btoa(bin)}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+      if(!r.ok){const t=r.status;throw{msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
+      const j=await r.json(),tx=(((j.candidates||[])[0]||{}).content||{}).parts;
+      lastEng='Gemini';return JSON.parse((tx||[]).map(p=>p.text||'').join('').replace(/```json|```/g,'').trim());
+    }catch(e){
+      if(!(e instanceof TypeError))throw e;
+      if(!(AIOK&&SMP))throw{msg:'เชื่อมต่อ Gemini ไม่ได้ (หน้านี้ถูกจำกัดการเรียกเว็บภายนอกหรือไม่มีอินเทอร์เน็ต) กรอกเลขเองได้'};
     }
-
-    /* ================= คำนวณระยะห่างพิกัด (หน่วยเมตร) ================= */
-    function getDistanceInMeters(lat1, lon1, lat2, lon2) {
-      if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
-      const R = 6371e3; // รัศมีโลกเป็นเมตร
-      const φ1 = lat1 * Math.PI / 180;
-      const φ2 = lat2 * Math.PI / 180;
-      const Δφ = (lat2 - lat1) * Math.PI / 180;
-      const Δλ = (lon2 - lon1) * Math.PI / 180;
-
-      const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-                Math.cos(φ1) * Math.cos(φ2) *
-                Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-      return R * c;
-    }
-
-    /* ================= PEA LOGIN ================= */
-    const PEA_LOGIN_USERS = {
-      admin: 'pea1234'
-    };
-    const PEA_SESSION_KEY = 'PEA_FIELD_SERVICE_SESSION';
-
-    function showPeaLoginMessage(message, error = true) {
-      const box = document.getElementById('peaLoginMessage');
-      if (!box) return;
-      box.className = `mt-4 rounded-xl px-3 py-2.5 text-xs font-kanit ${
-        error ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-      }`;
-      box.textContent = message;
-    }
-
-    function setPeaLoggedIn(user, source = 'local') {
-      const session = { user, source, loginAt: new Date().toISOString() };
-      sessionStorage.setItem(PEA_SESSION_KEY, JSON.stringify(session));
-
-      const overlay = document.getElementById('peaLoginOverlay');
-      overlay?.classList.add('hidden');
-
-      const current = document.getElementById('peaCurrentUser');
-      if (current) current.textContent = source === 'google' ? `${user} • Google` : user;
-
-      document.body.classList.remove('overflow-hidden');
-    }
-
-    function handlePeaLogin(event) {
-      event.preventDefault();
-      const username = document.getElementById('peaUsername')?.value.trim();
-      const password = document.getElementById('peaPassword')?.value;
-
-      if (PEA_LOGIN_USERS[username] && PEA_LOGIN_USERS[username] === password) {
-        setPeaLoggedIn(username, 'local');
-        return false;
-      }
-
-      showPeaLoginMessage('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');
-      return false;
-    }
-
-    function showPeaLoginScreen() {
-      document.getElementById('peaLoginOverlay')?.classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function peaLogout() {
-      sessionStorage.removeItem(PEA_SESSION_KEY);
-      if (googleAccessToken && window.google?.accounts?.oauth2) {
-        google.accounts.oauth2.revoke(googleAccessToken, () => {});
-      }
-      googleAccessToken = null;
-      showPeaLoginScreen();
-    }
-
-    function restorePeaSession() {
-      try {
-        const raw = sessionStorage.getItem(PEA_SESSION_KEY);
-        if (!raw) return showPeaLoginScreen();
-        const session = JSON.parse(raw);
-        if (!session?.user) return showPeaLoginScreen();
-        setPeaLoggedIn(session.user, session.source || 'local');
-      } catch {
-        showPeaLoginScreen();
-      }
-    }
-
-    function loginWithGoogleFromLoginScreen() {
-      if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-        showPeaLoginMessage('กรุณาตั้งค่า Google OAuth Client ID ในเมนูตั้งค่า Google Cloud ก่อน');
-        return;
-      }
-      if (!googleTokenClient) initGoogleDriveAuth();
-      if (!googleTokenClient) {
-        showPeaLoginMessage('ไม่สามารถโหลด Google Login ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
-        return;
-      }
-
-      googleTokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    /* ================= GOOGLE DRIVE PICKER ================= */
-    let googlePickerReady = false;
-    let googlePickerLoaded = false;
-
-    function loadGooglePickerApi() {
-      if (!window.gapi) return;
-      gapi.load('picker', () => {
-        googlePickerLoaded = true;
-      });
-    }
-
-    function openGoogleDrivePicker() {
-      if (!googleAccessToken) {
-        alert('กรุณาเข้าสู่ระบบ Google ก่อน');
-        return;
-      }
-
-      if (GOOGLE_API_KEY.startsWith('YOUR_') || GOOGLE_APP_ID.startsWith('YOUR_')) {
-        alert('กรุณาตั้งค่า GOOGLE_API_KEY และ GOOGLE_APP_ID ในไฟล์ก่อนใช้งาน Google Picker');
-        return;
-      }
-
-      if (!googlePickerLoaded || !window.google?.picker) {
-        alert('Google Picker กำลังโหลด กรุณาลองใหม่อีกครั้ง');
-        return;
-      }
-
-      const view = new google.picker.DocsView(google.picker.ViewId.FOLDERS)
-        .setIncludeFolders(true)
-        .setSelectFolderEnabled(true)
-        .setMimeTypes('application/vnd.google-apps.folder');
-
-      const picker = new google.picker.PickerBuilder()
-        .setDeveloperKey(GOOGLE_API_KEY)
-        .setAppId(GOOGLE_APP_ID)
-        .setOAuthToken(googleAccessToken)
-        .addView(view)
-        .setCallback(handleGooglePickerSelection)
-        .enableFeature(google.picker.Feature.NAV_HIDDEN)
-        .build();
-
-      picker.setVisible(true);
-    }
-
-    function handleGooglePickerSelection(data) {
-      if (data.action !== google.picker.Action.PICKED) return;
-
-      const doc = data.docs?.[0];
-      if (!doc) return;
-
-      googleDriveFolderId = doc.id;
-      googleDriveFolderName = doc.name || 'โฟลเดอร์ Google Drive';
-
-      localStorage.setItem('PEA_GOOGLE_DRIVE_FOLDER_ID', googleDriveFolderId);
-      localStorage.setItem('PEA_GOOGLE_DRIVE_FOLDER_NAME', googleDriveFolderName);
-
-      const folderText = document.getElementById('googleDriveFolderText');
-      if (folderText) folderText.textContent = googleDriveFolderName;
-
-      showSuccessAlert(`เลือกโฟลเดอร์ "${googleDriveFolderName}" แล้ว`);
-    }
-
-    /* ================= GOOGLE DRIVE OAUTH & STORAGE ================= */
-    let GOOGLE_CLIENT_ID = localStorage.getItem('PEA_GOOGLE_CLIENT_ID') || 'YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com';
-    let GOOGLE_API_KEY = localStorage.getItem('PEA_GOOGLE_API_KEY') || 'YOUR_GOOGLE_API_KEY';
-    let GOOGLE_APP_ID = localStorage.getItem('PEA_GOOGLE_APP_ID') || 'YOUR_GOOGLE_CLOUD_PROJECT_NUMBER';
-    const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-    let googleAccessToken = null;
-    let googleTokenClient = null;
-    let googleUser = null;
-    let googleDriveFolderId = null;
-    let googleDriveFolderName = '';
-
-    function initGoogleDriveAuth() {
-      if (!window.google || !google.accounts || !google.accounts.oauth2) return;
-      googleTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: GOOGLE_DRIVE_SCOPE,
-        callback: (tokenResponse) => {
-          if (tokenResponse && tokenResponse.access_token) {
-            googleAccessToken = tokenResponse.access_token;
-            localStorage.setItem('PEA_GOOGLE_DRIVE_CONNECTED', '1');
-            updateGoogleDriveUI(true);
-            fetchGoogleAccount();
-            if (document.getElementById('peaLoginOverlay') && !document.getElementById('peaLoginOverlay').classList.contains('hidden')) {
-              setPeaLoggedIn('Google Account', 'google');
-            }
-          }
-        },
-      });
-    }
-
-    function googleSignIn() {
-      if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-        alert('กรุณาตั้งค่า Google OAuth Client ID ในตัวแปร GOOGLE_CLIENT_ID ก่อนใช้งาน Google Drive');
-        return;
-      }
-      if (!googleTokenClient) initGoogleDriveAuth();
-      if (!googleTokenClient) {
-        alert('ไม่สามารถโหลด Google Identity Services ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
-        return;
-      }
-      googleTokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    function googleSignOut() {
-      if (googleAccessToken && window.google?.accounts?.oauth2) {
-        google.accounts.oauth2.revoke(googleAccessToken, () => {});
-      }
-      googleAccessToken = null;
-      googleUser = null;
-      googleDriveFolderId = null;
-      googleDriveFolderName = '';
-      localStorage.removeItem('PEA_GOOGLE_DRIVE_CONNECTED');
-      updateGoogleDriveUI(false);
-    }
-
-    function updateGoogleDriveUI(connected) {
-      const status = document.getElementById('googleDriveStatus');
-      const signIn = document.getElementById('googleSignInBtn');
-      const signOut = document.getElementById('googleSignOutBtn');
-      const controls = document.getElementById('googleDriveControls');
-
-      if (!status) return;
-      if (connected) {
-        status.className = 'text-xs font-kanit px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100';
-        status.innerHTML = '<i class="fa-solid fa-circle mr-1 text-[7px]"></i>เชื่อมต่อ Google Drive แล้ว';
-        signIn?.classList.add('hidden');
-        signOut?.classList.remove('hidden');
-        controls?.classList.remove('hidden');
-      } else {
-        status.className = 'text-xs font-kanit px-3 py-1.5 rounded-full bg-slate-100 text-slate-500';
-        status.innerHTML = '<i class="fa-solid fa-circle mr-1 text-[7px]"></i>ยังไม่ได้เชื่อมต่อ';
-        signIn?.classList.remove('hidden');
-        signOut?.classList.add('hidden');
-        controls?.classList.add('hidden');
-      }
-    }
-
-    async function fetchGoogleAccount() {
-      if (!googleAccessToken) return;
-      try {
-        const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)', {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        if (!res.ok) throw new Error('Google Drive account request failed');
-        const data = await res.json();
-        googleUser = data.user || null;
-        const text = googleUser ? `${googleUser.displayName || 'Google Account'} (${googleUser.emailAddress || '-'})` : '-';
-        const el = document.getElementById('googleAccountText');
-        if (el) el.textContent = text;
-        const current = document.getElementById('peaCurrentUser');
-        if (current && googleUser?.emailAddress) current.textContent = `${googleUser.displayName || 'Google Account'} • ${googleUser.emailAddress}`;
-      } catch (err) {
-        console.error(err);
-        showSuccessAlert('เชื่อมต่อ Google Drive แล้ว แต่ไม่สามารถอ่านข้อมูลบัญชีได้');
-      }
-    }
-
-    async function chooseGoogleDriveFolder() {
-      if (!googleAccessToken) {
-        alert('กรุณาเข้าสู่ระบบ Google ก่อน');
-        return;
-      }
-      try {
-        const q = encodeURIComponent(
-          "mimeType='application/vnd.google-apps.folder' and trashed=false"
-        );
-        const url = `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=100&fields=files(id,name,parents)&orderBy=name`;
-        const res = await fetch(url, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        if (!res.ok) throw new Error(`Drive folder list failed: ${res.status}`);
-        const data = await res.json();
-        const folders = data.files || [];
-
-        if (!folders.length) {
-          alert('ไม่พบโฟลเดอร์ใน Google Drive');
-          return;
-        }
-
-        const lines = folders.slice(0, 100).map((f, i) => `${i + 1}. ${f.name}`);
-        const choice = prompt(
-          'เลือกหมายเลขโฟลเดอร์ Google Drive:\n\n' + lines.join('\n') +
-          '\n\nกรอกหมายเลขโฟลเดอร์'
-        );
-        const index = Number(choice) - 1;
-        if (!Number.isInteger(index) || !folders[index]) return;
-
-        googleDriveFolderId = folders[index].id;
-        googleDriveFolderName = folders[index].name;
-        localStorage.setItem('PEA_GOOGLE_DRIVE_FOLDER_ID', googleDriveFolderId);
-        localStorage.setItem('PEA_GOOGLE_DRIVE_FOLDER_NAME', googleDriveFolderName);
-
-        const folderText = document.getElementById('googleDriveFolderText');
-        if (folderText) folderText.textContent = googleDriveFolderName;
-        showSuccessAlert(`เลือกโฟลเดอร์ "${googleDriveFolderName}" แล้ว`);
-      } catch (err) {
-        console.error(err);
-        alert('ไม่สามารถอ่านโฟลเดอร์ Google Drive ได้');
-      }
-    }
-
-    async function uploadBlobToGoogleDrive(blob, fileName, mimeType) {
-      if (!googleAccessToken || !googleDriveFolderId) return null;
-
-      const metadata = {
-        name: fileName,
-        mimeType: mimeType || blob.type || 'application/octet-stream',
-        parents: [googleDriveFolderId]
-      };
-
-      const boundary = '-------314159265358979323846';
-      const delimiter = `\r\n--${boundary}\r\n`;
-      const closeDelimiter = `\r\n--${boundary}--`;
-
-      const body = new Blob([
-        `--${boundary}\r\n`,
-        'Content-Type: application/json; charset=UTF-8\r\n\r\n',
-        JSON.stringify(metadata),
-        delimiter,
-        `Content-Type: ${metadata.mimeType}\r\n\r\n`,
-        blob,
-        closeDelimiter
-      ]);
-
-      const res = await fetch(
-        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${googleAccessToken}`,
-            'Content-Type': `multipart/related; boundary=${boundary}`
-          },
-          body
-        }
-      );
-
-      if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(`Drive upload failed: ${res.status} ${msg}`);
-      }
-      return res.json();
-    }
-
-    async function uploadFileToGoogleDriveResumable(blob, fileName, mimeType) {
-      if (!googleAccessToken || !googleDriveFolderId) return null;
-
-      const metadata = {
-        name: fileName,
-        mimeType: mimeType || blob.type || 'application/octet-stream',
-        parents: [googleDriveFolderId]
-      };
-
-      const initRes = await fetch(
-        'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${googleAccessToken}`,
-            'Content-Type': 'application/json; charset=UTF-8',
-            'X-Upload-Content-Type': metadata.mimeType,
-            'X-Upload-Content-Length': String(blob.size)
-          },
-          body: JSON.stringify(metadata)
-        }
-      );
-
-      if (!initRes.ok) {
-        throw new Error(`Drive resumable init failed: ${initRes.status}`);
-      }
-
-      const sessionUrl = initRes.headers.get('Location');
-      if (!sessionUrl) throw new Error('Drive did not return upload session URL');
-
-      const uploadRes = await fetch(sessionUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': metadata.mimeType,
-          'Content-Length': String(blob.size)
-        },
-        body: blob
-      });
-
-      if (!uploadRes.ok) {
-        throw new Error(`Drive photo upload failed: ${uploadRes.status}`);
-      }
-
-      return uploadRes.json();
-    }
-
-    async function savePhotoToGoogleDrive(base64Data, fileName) {
-      if (!googleAccessToken || !googleDriveFolderId || !base64Data) return null;
-      const res = await fetch(base64Data);
-      const blob = await res.blob();
-
-      return uploadFileToGoogleDriveResumable(
-        blob,
-        fileName,
-        blob.type || 'image/jpeg'
-      );
-    }
-
-    async function saveExportToGoogleDrive(blob, fileName) {
-      if (!googleAccessToken || !googleDriveFolderId) return false;
-      try {
-        await uploadBlobToGoogleDrive(blob, fileName, 'application/vnd.ms-excel');
-        showSuccessAlert('บันทึกไฟล์ Excel ลง Google Drive แล้ว');
-        return true;
-      } catch (err) {
-        console.error(err);
-        alert('เชื่อมต่อ Google Drive ได้ แต่บันทึกไฟล์ไม่สำเร็จ');
-        return false;
-      }
-    }
-
-    /* ================= LOCAL DIRECTORY SYSTEM ================= */
-    async function selectLocalDirectory() {
-      if ('showDirectoryPicker' in window) {
-        try {
-          localDirHandle = await window.showDirectoryPicker();
-          document.getElementById('folderStatusText').innerText = `โฟลเดอร์: ${localDirHandle.name}`;
-          document.getElementById('dashFolderStatus').innerText = localDirHandle.name;
-          showSuccessAlert(`เลือกโฟลเดอร์ "${localDirHandle.name}" เรียบร้อยแล้ว`);
-        } catch (err) {
-          if (err.name !== 'AbortError') {
-            console.error("Directory selection error:", err);
-          }
-        }
-      } else {
-        alert("เบราว์เซอร์ของคุณจะดาวน์โหลดไฟล์ลงโฟลเดอร์ Downloads ของมือถือ/เครื่องโดยอัตโนมัติ");
-      }
-    }
-
-    async function saveFileToLocalDirectory(fileName, content, contentType) {
-      if (localDirHandle) {
-        try {
-          const fileHandle = await localDirHandle.getFileHandle(fileName, { create: true });
-          const writable = await fileHandle.createWritable();
-          await writable.write(content);
-          await writable.close();
-          return true;
-        } catch (err) {
-          console.error("Error writing file to local handle:", err);
-        }
-      }
-      
-      const blob = (content instanceof Blob) ? content : new Blob([content], { type: contentType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      return true;
-    }
-
-    /* ================= MAIN APP LOGIC ================= */
-    function startLiveClock() {
-      const clockEl = document.getElementById('liveClock');
-      setInterval(() => {
-        const now = new Date();
-        clockEl.innerText = now.toLocaleTimeString('th-TH', { hour12: false });
-      }, 1000);
-    }
-
-    function loadSavedDataFromStorage() {
-      const stored = localStorage.getItem('PEA_METER_NAN_RECORDS');
-      if (stored) {
-        try {
-          meterRecords = JSON.parse(stored);
-
-          // แปลงข้อมูลรุ่นเก่าที่เคยรวมหลาย PEA ไว้ในพิกัดเดียว
-          // ให้เป็น 1 รายการต่อ 1 การยืนยัน เพื่อให้แสดงเป็นแถวแยกกัน
-          const migrated = [];
-          meterRecords.forEach((r) => {
-            if (Array.isArray(r.newMeters) && r.newMeters.length > 0) {
-              r.newMeters.forEach((m, meterIndex) => {
-                const base = { ...r };
-                base.id = meterIndex === 0 ? r.id : `${r.id}-${meterIndex}`;
-                base.barcodeOld = m.barcodeOld || r.barcodeOld || '-';
-                base.unitOld = m.unitOld || r.unitOld || '-';
-                base.barcodeNew = m.barcodeNew || r.barcodeNew || '-';
-                base.unitNew = m.unitNew || r.unitNew || '-';
-                // นำโครงสร้างแบบ array ด้านในทิ้งไป เพราะต้องการแยกแถว
-                delete base.newMeters;
-                migrated.push(base);
-              });
-            } else {
-              delete r.newMeters; // ล้างเผื่อไว้เพื่อให้โครงสร้างสะอาดขึ้น
-              migrated.push(r);
-            }
-          });
-          meterRecords = migrated;
-          localStorage.setItem('PEA_METER_NAN_RECORDS', JSON.stringify(meterRecords));
-          renderTable();
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }
-
-    function persistRecords() {
-      localStorage.setItem('PEA_METER_NAN_RECORDS', JSON.stringify(meterRecords));
-      updateDashboard();
-    }
-
-    function startContinuousGPSTracking() {
-      const mapPreview = document.getElementById('mapLinkPreview');
-      const mapPlaceholder = document.getElementById('mapPlaceholder');
-      const iframe = document.getElementById('googleMapIframe');
-      const accuracyBadge = document.getElementById('gpsAccuracyBadge');
-
-      if ("geolocation" in navigator) {
-        watchPositionId = navigator.geolocation.watchPosition(
-          (position) => {
-            currentLat = position.coords.latitude.toFixed(6);
-            currentLng = position.coords.longitude.toFixed(6);
-
-            document.getElementById('latInput').value = currentLat;
-            document.getElementById('lngInput').value = currentLng;
-
-            const mapUrl = `https://www.google.com/maps?q=${currentLat},${currentLng}`;
-            mapPreview.innerHTML = `
-              <a href="${mapUrl}" target="_blank" class="inline-flex items-center gap-1 text-xs text-pea-glow hover:text-pea-gold font-kanit font-medium underline">
-                <i class="fa-solid fa-map-location-dot"></i> เปิดดูตำแหน่งเรียลไทม์บน Google Maps 🗺️
-              </a>
-            `;
-
-            iframe.src = `https://maps.google.com/maps?q=${currentLat},${currentLng}&z=16&output=embed`;
-            mapPlaceholder.classList.add('hidden');
-
-            accuracyBadge.innerText = `±${Math.round(position.coords.accuracy)}m GPS Live`;
-            accuracyBadge.className = "text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-mono border border-emerald-500/30";
-          },
-          (error) => {
-            mapPreview.innerHTML = `<span class="text-xs text-red-400 font-kanit">ไม่สามารถติดตามพิกัด GPS ได้</span>`;
-            accuracyBadge.innerText = `GPS Error`;
-            accuracyBadge.className = "text-[10px] bg-red-500/20 text-red-400 px-2 py-0.5 rounded font-mono";
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-        );
-      }
-    }
-
-    /* ================= BARCODE SCANNER SYSTEM ================= */
-    function initBarcodeScanner() {
-      if (typeof ZXing !== 'undefined') {
-        const hints = new Map();
-        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-          ZXing.BarcodeFormat.CODE_128,
-          ZXing.BarcodeFormat.CODE_39,
-          ZXing.BarcodeFormat.CODE_93,
-          ZXing.BarcodeFormat.CODABAR,
-          ZXing.BarcodeFormat.EAN_13,
-          ZXing.BarcodeFormat.EAN_8,
-          ZXing.BarcodeFormat.ITF,
-          ZXing.BarcodeFormat.UPC_A,
-          ZXing.BarcodeFormat.UPC_E
-        ]);
-        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-        codeReader = new ZXing.BrowserMultiFormatReader(hints);
-      }
-      if ('BarcodeDetector' in window) {
-        try {
-          barcodeDetector = new BarcodeDetector({
-            formats: ['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e']
-          });
-        } catch (e) {
-          barcodeDetector = null;
-        }
-      }
-    }
-
-    function setScannerStatus(text, good = false) {
-      const el = document.getElementById('barcodeScannerStatus');
-      if (!el) return;
-      el.textContent = text;
-      el.className = `absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full font-kanit text-[11px] ${good ? 'bg-emerald-600/90 text-white' : 'bg-black/70 text-white'}`;
-    }
-
-    async function openBarcodeScannerModal(target) {
-      scanTarget = target;
-      lastScanText = '';
-      scanConfirmCount = 0;
-      scanBusy = false;
-      torchEnabled = false;
-
-      const modalTitle = document.getElementById('barcodeModalTitle');
-      modalTitle.innerHTML = target === 'old'
-        ? `<i class="fa-solid fa-barcode text-amber-400"></i> สแกนบาร์โค้ด PEA เก่า`
-        : `<i class="fa-solid fa-barcode text-emerald-400"></i> สแกนบาร์โค้ด PEA ใหม่`;
-
-      document.getElementById('barcodeModal').classList.remove('hidden');
-      setScannerStatus('กำลังเปิดกล้องความละเอียดสูง...');
-
-      if (!codeReader && typeof ZXing !== 'undefined') initBarcodeScanner();
-
-      try {
-        const constraints = {
-          audio: false,
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1920, min: 1280 },
-            height: { ideal: 1080, min: 720 },
-            frameRate: { ideal: 30, max: 30 }
-          }
-        };
-
-        barcodeStream = await navigator.mediaDevices.getUserMedia(constraints);
-        const video = document.getElementById('barcodeVideo');
-        video.srcObject = barcodeStream;
-        await video.play();
-
-        const track = barcodeStream.getVideoTracks()[0];
-        const caps = track.getCapabilities ? track.getCapabilities() : {};
-        if (caps.focusMode && caps.focusMode.includes('continuous')) {
-          try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch(e) {}
-        }
-        setScannerStatus('พร้อมสแกน • กล้องหลัง • ความละเอียดสูง');
-
-        if (barcodeDetector) startNativeBarcodeLoop();
-        else startZXingScanner();
-
-      } catch (err) {
-        console.error("Barcode camera error:", err);
-        setScannerStatus('เปิดกล้องไม่ได้');
-        alert("ไม่สามารถเข้าถึงกล้องสแกนบาร์โค้ดได้ กรุณาอนุญาตการใช้กล้องและเปิดผ่าน HTTPS");
-        closeBarcodeScannerModal();
-      }
-    }
-
-    function startNativeBarcodeLoop() {
-      const video = document.getElementById('barcodeVideo');
-      const canvas = document.getElementById('barcodeScanCanvas');
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-      if (nativeScanTimer) clearInterval(nativeScanTimer);
-      nativeScanTimer = setInterval(async () => {
-        if (scanBusy || !barcodeDetector || video.readyState < 2) return;
-        scanBusy = true;
-        try {
-          const w = video.videoWidth, h = video.videoHeight;
-          if (!w || !h) return;
-          canvas.width = w;
-          canvas.height = h;
-          ctx.drawImage(video, 0, 0, w, h);
-          const results = await barcodeDetector.detect(canvas);
-          if (results && results.length) {
-            const text = String(results[0].rawValue || '').trim();
-            if (text) acceptBarcodeCandidate(text);
-          }
-        } catch (e) {
-        } finally {
-          scanBusy = false;
-        }
-      }, 120);
-    }
-
-    function startZXingScanner() {
-      if (!codeReader) return;
-      try {
-        codeReader.decodeFromStream(barcodeStream, 'barcodeVideo', (result, err) => {
-          if (result && result.text) acceptBarcodeCandidate(String(result.text).trim());
-        });
-      } catch (e) {
-        console.error('ZXing fallback error:', e);
-      }
-    }
-
-    function acceptBarcodeCandidate(text) {
-      if (!text) return;
-      if (text === lastScanText) scanConfirmCount++;
-      else {
-        lastScanText = text;
-        scanConfirmCount = 1;
-      }
-      setScannerStatus(`พบ: ${text} • ยืนยัน ${Math.min(scanConfirmCount, 2)}/2`);
-      if (scanConfirmCount >= 2) {
-        const inputId = scanTarget === 'old' ? 'barcodeOldInput' : 'barcodeNewInput';
-        document.getElementById(inputId).value = text;
-        document.getElementById(inputId).dispatchEvent(new Event('input', { bubbles: true }));
-        showSuccessAlert(`สแกน ${scanTarget === 'old' ? 'PEA เก่า' : 'PEA ใหม่'} สำเร็จ: ${text}`);
-        closeBarcodeScannerModal();
-      }
-    }
-
-    async function toggleScannerTorch() {
-      if (!barcodeStream) return;
-      const track = barcodeStream.getVideoTracks()[0];
-      const caps = track.getCapabilities ? track.getCapabilities() : {};
-      if (!caps.torch) {
-        showSuccessAlert('อุปกรณ์นี้ไม่รองรับไฟช่วยสแกน');
-        return;
-      }
-      torchEnabled = !torchEnabled;
-      try {
-        await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
-        setScannerStatus(torchEnabled ? 'เปิดไฟช่วยสแกน' : 'ปิดไฟช่วยสแกน');
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    async function focusBarcodeCamera() {
-      if (!barcodeStream) return;
-      const track = barcodeStream.getVideoTracks()[0];
-      const caps = track.getCapabilities ? track.getCapabilities() : {};
-      try {
-        if (caps.focusMode) {
-          const mode = caps.focusMode.includes('continuous') ? 'continuous' : caps.focusMode[0];
-          await track.applyConstraints({ advanced: [{ focusMode: mode }] });
-        }
-        setScannerStatus('ปรับโฟกัสแล้ว • ถือให้นิ่ง 1–2 วินาที');
-      } catch (e) {}
-    }
-
-    function closeBarcodeScannerModal() {
-      document.getElementById('barcodeModal').classList.add('hidden');
-      if (nativeScanTimer) {
-        clearInterval(nativeScanTimer);
-        nativeScanTimer = null;
-      }
-      if (codeReader) {
-        try { codeReader.reset(); } catch(e) {}
-      }
-      if (barcodeStream) {
-        barcodeStream.getTracks().forEach(track => track.stop());
-        barcodeStream = null;
-      }
-      const video = document.getElementById('barcodeVideo');
-      if (video) {
-        video.pause();
-        video.srcObject = null;
-      }
-      lastScanText = '';
-      scanConfirmCount = 0;
-      scanBusy = false;
-      torchEnabled = false;
-    }
-
-    /* ================= IMAGE CAPTURE SYSTEM ================= */
-    function handleImageCapture(event) {
-      const file = event.target.files[0];
-      if (file) {
-        currentImageFileName = file.name;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          currentImageBase64 = e.target.result;
-          document.getElementById('imagePreview').src = currentImageBase64;
-          document.getElementById('imageFileName').innerText = file.name;
-          document.getElementById('imagePreviewContainer').classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-
-    function removeCapturedImage() {
-      currentImageBase64 = null;
-      currentImageFileName = "";
-      document.getElementById('cameraInput').value = "";
-      document.getElementById('imagePreview').src = "";
-      document.getElementById('imagePreviewContainer').classList.add('hidden');
-    }
-
-    /* ================= ON-DEVICE METER OCR =================
-       Tesseract.js recognizes text locally in this browser. First use may download engine/model files.
-    */
-    let meterOcrBusy = false;
-
-    function extractMeterCandidates(ocrText) {
-      const normalized = String(ocrText || '').replace(/[OО]/g, '0').replace(/[Il|]/g, '1');
-      const tokens = normalized.match(/[0-9][0-9,.\-]*/g) || [];
-      const clean = tokens.map(t => t.replace(/,/g, '').replace(/[^0-9.]/g, '')).filter(Boolean);
-      const barcodes = clean.filter(t => /^\d{8,20}$/.test(t)).sort((a,b) => b.length-a.length);
-      const units = clean.filter(t => /^\d{1,9}(?:\.\d{1,3})?$/.test(t) && !barcodes.includes(t))
-        .sort((a,b) => (a.includes('.') ? -1 : 0) - (b.includes('.') ? -1 : 0) || b.length-a.length);
-      return { barcode: barcodes[0] || '', unit: units[0] || '' };
-    }
-
-    async function handleMeterOCR(event, target) {
-      const file = event.target.files && event.target.files[0];
-      const isOld = target === 'old';
-      const status = document.getElementById(isOld ? 'meterOcrOldStatus' : 'meterOcrNewStatus');
-      const barcodeInput = document.getElementById(isOld ? 'barcodeOldInput' : 'barcodeNewInput');
-      const unitInput = document.getElementById(isOld ? 'unitOldInput' : 'unitNewInput');
-      if (!file) return;
-      if (!file.type.startsWith('image/')) { alert('กรุณาเลือกไฟล์รูปภาพ'); event.target.value=''; return; }
-      if (meterOcrBusy) { alert('กำลังอ่านภาพอยู่ กรุณารอสักครู่'); event.target.value=''; return; }
-      if (!window.Tesseract) { status.textContent='โหลดระบบ OCR ไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ตและเปิดหน้าเว็บใหม่'; event.target.value=''; return; }
-      meterOcrBusy = true;
-      status.textContent = 'กำลังอ่านภาพด้วย OCR ภายในเครื่อง…';
-      const imageUrl = URL.createObjectURL(file);
-      try {
-        const result = await Tesseract.recognize(imageUrl, 'eng', {
-          logger: m => {
-            if (m.status === 'recognizing text') status.textContent = `กำลังอ่านตัวเลข… ${Math.round((m.progress || 0)*100)}%`;
-            else if (m.status === 'loading language traineddata') status.textContent = 'กำลังเตรียมโมเดล OCR (ครั้งแรกอาจต้องใช้อินเทอร์เน็ต)…';
-          },
-          tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT,
-          tessedit_char_whitelist: '0123456789.,-'
-        });
-        const found = extractMeterCandidates(result.data.text);
-        if (found.barcode) barcodeInput.value = found.barcode;
-        if (found.unit) unitInput.value = found.unit;
-        const confidence = Math.round(result.data.confidence || 0);
-        status.textContent = `อ่านเสร็จ ความมั่นใจโดยรวม ${confidence}% — ${found.barcode ? 'รหัส: '+found.barcode : 'ไม่พบรหัส PEA ชัดเจน'} | ${found.unit ? 'หน่วย: '+found.unit+' kWh' : 'ไม่พบค่าหน่วยชัดเจน'} กรุณาตรวจสอบกับหน้ามิเตอร์ก่อนบันทึก`;
-      } catch (err) {
-        console.error('Meter OCR error:', err);
-        status.textContent = 'อ่านภาพไม่สำเร็จ กรุณาถ่ายใหม่หรือกรอกข้อมูลด้วยตนเอง';
-        alert('OCR อ่านภาพไม่สำเร็จ กรุณาลองใหม่');
-      } finally {
-        URL.revokeObjectURL(imageUrl);
-        meterOcrBusy = false;
-        event.target.value = '';
-      }
-    }
-
-    /* ================= FORM SUBMISSION & SAVE ================= */
-    async function handleFormSubmit(event) {
-      event.preventDefault();
-
-      const barcodeOld = document.getElementById('barcodeOldInput').value.trim();
-      const unitOld = document.getElementById('unitOldInput').value.trim();
-      const barcodeNew = document.getElementById('barcodeNewInput').value.trim();
-      const unitNew = document.getElementById('unitNewInput').value.trim();
-      const note = document.getElementById('noteInput').value.trim();
-
-      if (!barcodeOld || !unitOld || !barcodeNew || !unitNew) {
-        alert("กรุณากรอกข้อมูล PEA เก่า และ PEA ใหม่ ให้ครบถ้วน");
-        return;
-      }
-
-      // ตรวจสอบข้อมูลซ้ำ
-      let isDuplicate = false;
-      for (const r of meterRecords) {
-        if (r.barcodeOld === barcodeOld || r.barcodeNew === barcodeNew || r.barcodeOld === barcodeNew || r.barcodeNew === barcodeOld) {
-          isDuplicate = true; break;
-        }
-      }
-
-      if (isDuplicate) {
-        alert("ข้อมูลซ้ำ! รหัสบาร์โค้ดนี้ถูกบันทึกไว้ในระบบแล้ว ห้ามบันทึกซ้ำ");
-        return;
-      }
-
-      const confirmMessage = `กรุณาตรวจสอบความถูกต้องของข้อมูลก่อนยืนยัน:\n\n` +
-                             `1. [PEA เก่า] รหัส: ${barcodeOld} | หน่วย: ${unitOld}\n` +
-                             `2. [PEA ใหม่] รหัส: ${barcodeNew} | หน่วย: ${unitNew}\n\n` +
-                             `พิกัดบันทึก: ${currentLat || '-'}, ${currentLng || '-'}\n\n` +
-                             `ยืนยันการบันทึกข้อมูลหรือไม่?`;
-
-      if (!confirm(confirmMessage)) {
-        return;
-      }
-
-      const now = new Date();
-      const recordDateStr = formatDateDDMMYYYY(now);
-      const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-      // ทุกครั้งที่กดยืนยัน ให้สร้างเป็น 1 แถวใหม่เสมอ
-      const newRecord = {
-        id: Date.now(),
-        dateStr: recordDateStr,
-        day: String(now.getDate()).padStart(2, '0'),
-        month: String(now.getMonth() + 1).padStart(2, '0'),
-        year: String(now.getFullYear() + 543),
-        time: timeStr,
-        timestamp: `${recordDateStr} ${timeStr}`,
-        barcodeOld, unitOld, barcodeNew, unitNew,
-        lat: currentLat || '-',
-        lng: currentLng || '-',
-        mapUrl: (currentLat && currentLng) ? `https://www.google.com/maps?q=${currentLat},${currentLng}` : '#',
-        note: note || '-',
-        imageData: currentImageBase64
-      };
-
-      // เพิ่มข้อมูลต่อท้ายเพื่อเรียงลงมาตามลำดับการเพิ่ม
-      meterRecords.push(newRecord);
-      
-      showSuccessAlert(`บันทึกข้อมูล PEA เรียบร้อยแล้ว! เพิ่มเป็นรายการใหม่ 1 แถว`);
-
-      persistRecords();
-      renderTable();
-      updateDashboard();
-
-      // บันทึกรูปถ่ายลงเครื่อง และ Google Drive (ถ้าเชื่อมต่อไว้)
-      if (currentImageBase64) {
-        const safeOld = barcodeOld.replace(/[^\wก-๙-]+/g, '_');
-        const safeNew = barcodeNew.replace(/[^\wก-๙-]+/g, '_');
-        const imgFileName = `PEA_METER_${safeOld}_${safeNew}_${Date.now()}.jpg`;
-        const res = await fetch(currentImageBase64);
-        const imgBlob = await res.blob();
-
-        await saveFileToLocalDirectory(imgFileName, imgBlob, imgBlob.type || 'image/jpeg');
-
-        if (googleAccessToken && googleDriveFolderId) {
-          try {
-            await savePhotoToGoogleDrive(currentImageBase64, imgFileName);
-          } catch (drivePhotoError) {
-            console.error(drivePhotoError);
-            alert('บันทึกข้อมูลและรูปลงเครื่องแล้ว แต่การอัปโหลดรูปไป Google Drive ไม่สำเร็จ');
-          }
-        }
-      }
-
-      // รีเซ็ตแบบฟอร์มเพื่อการกรอกรายการถัดไป
-      document.getElementById('barcodeOldInput').value = '';
-      document.getElementById('unitOldInput').value = '';
-      document.getElementById('barcodeNewInput').value = '';
-      document.getElementById('unitNewInput').value = '';
-      document.getElementById('noteInput').value = '';
-      removeCapturedImage();
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById('dataTableBody');
-      const emptyNotice = document.getElementById('emptyTableNotice');
-
-      tbody.innerHTML = '';
-
-      if (meterRecords.length === 0) {
-        emptyNotice.classList.remove('hidden');
-        return;
-      }
-
-      emptyNotice.classList.add('hidden');
-
-      // แสดงผลเรียงต่อๆ กันลงมาตามลำดับ (1, 2, 3...) แบบตรงไปตรงมา
-      meterRecords.forEach((item, index) => {
-        const row = document.createElement('tr');
-        row.className = "hover:bg-slate-800/50 transition border-b border-slate-800/60";
-
-        // รองรับข้อมูลเดิมที่ยังไม่มีฟิลด์วัน/เดือน/ปี/เวลา
-        if (!item.day || !item.month || !item.year || !item.time) {
-          const raw = String(item.timestamp || '');
-          const match = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\s+(.+)$/);
-          if (match) {
-            item.day = match[1].padStart(2, '0');
-            item.month = match[2].padStart(2, '0');
-            item.year = match[3];
-            item.time = match[4];
-          }
-        }
-
-        const oldMetersHTML = `<span class="font-mono font-bold text-amber-400 text-sm">${escapeHtml(item.barcodeOld)}</span>`;
-        const oldUnitsHTML = `<span class="font-mono text-amber-300">${escapeHtml(item.unitOld)}</span>`;
-        const newMetersHTML = `
-          <div class="inline-block bg-emerald-950/60 border border-emerald-500/30 rounded px-3 py-1.5 w-full shadow-inner">
-            <span class="font-mono font-bold text-emerald-400 text-sm">${escapeHtml(item.barcodeNew)}</span> 
-            <span class="text-slate-400 ml-1">(${escapeHtml(item.unitNew)} kWh)</span>
-          </div>
-        `;
-
-        row.innerHTML = `
-          <td class="p-3 text-center font-mono font-bold text-slate-400">${index + 1}</td>
-          <td class="p-3 text-center font-mono text-xs text-slate-300">${escapeHtml(item.day || '-')}</td>
-          <td class="p-3 text-center font-mono text-xs text-slate-300">${escapeHtml(item.month || '-')}</td>
-          <td class="p-3 text-center font-mono text-xs text-slate-300">${escapeHtml(item.year || '-')}</td>
-          <td class="p-3 text-center font-mono text-xs font-bold text-blue-400">${escapeHtml(item.time || item.timestamp || '-')}</td>
-          <td class="p-3">${oldMetersHTML}</td>
-          <td class="p-3">${oldUnitsHTML}</td>
-          <td class="p-3">${newMetersHTML}</td>
-          <td class="p-3 font-mono text-xs text-slate-400">${item.lat}, ${item.lng}</td>
-          <td class="p-3 text-center">
-            ${item.mapUrl !== '#' 
-              ? `<a href="${item.mapUrl}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-pea-glow p-2 rounded-lg inline-block text-xs transition border border-slate-700 hover:border-pea-500">
-                   <i class="fa-solid fa-map-location-dot"></i>
-                 </a>` 
-              : `<span class="text-slate-600">-</span>`}
-          </td>
-          <td class="p-3 text-slate-400 max-w-xs truncate text-xs">${item.note}</td>
-          <td class="p-3 text-center">
-            <button onclick="deleteRecord('${item.id}')" class="text-slate-500 hover:text-red-400 p-2 rounded-lg hover:bg-red-500/10 transition">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </td>
-        `;
-
-        tbody.appendChild(row);
-      });
-    }
-
-    function deleteRecord(id) {
-      if (confirm("คุณต้องการลบรายการนี้ใช่หรือไม่?")) {
-        meterRecords = meterRecords.filter(r => r.id.toString() !== id.toString());
-        persistRecords();
-        renderTable();
-        updateDashboard();
-      }
-    }
-
-    function confirmClearAllData() {
-      if (meterRecords.length === 0) return;
-      if (confirm("ต้องการล้างรายการบันทึกทั้งหมดในหน้านี้ใช่หรือไม่?")) {
-        meterRecords = [];
-        persistRecords();
-        renderTable();
-        updateDashboard();
-      }
-    }
-
-    /* ================= AREA MAP DASHBOARD ================= */
-    function validGeoRecord(item) {
-      const lat = Number(item.lat), lng = Number(item.lng);
-      return Number.isFinite(lat) && Number.isFinite(lng) &&
-             lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
-    }
-
-    function getAreaLabel(item) {
-      const note = String(item.note || '').trim();
-      if (note && note !== '-') {
-        const first = note.split(/[,|/]/)[0].trim();
-        if (first.length >= 2 && first.length <= 40) return first;
-      }
-      return 'พื้นที่ GPS';
-    }
-
-    function updateAreaMapDashboard() {
-      const geoRecords = meterRecords.filter(validGeoRecord);
-      const pointCount = geoRecords.length;
-
-      const pointEl = document.getElementById('mapDashPoints');
-      const gpsEl = document.getElementById('mapDashGpsCount');
-      const recordEl = document.getElementById('mapDashRecordCount');
-      if (pointEl) pointEl.textContent = pointCount;
-      if (gpsEl) gpsEl.textContent = pointCount;
-      if (recordEl) recordEl.textContent = meterRecords.length;
-
-      const summary = {};
-      geoRecords.forEach(item => {
-        const area = getAreaLabel(item);
-        if (!summary[area]) summary[area] = { count: 0, latest: item };
-        summary[area].count++;
-      });
-
-      const list = document.getElementById('areaSummaryList');
-      if (list) {
-        const entries = Object.entries(summary).sort((a,b) => b[1].count - a[1].count);
-        list.innerHTML = entries.length ? entries.map(([area, data], i) => `
-          <div class="p-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs font-kanit font-semibold text-slate-700 truncate">${escapeHtml(area)}</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">จุดปฏิบัติงานลำดับ ${i + 1}</p>
-            </div>
-            <span class="shrink-0 min-w-8 h-8 px-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center font-bold text-sm">
-              ${data.count}
-            </span>
-          </div>
-        `).join('') : `<div class="p-5 text-center text-xs text-slate-400 font-kanit">ยังไม่มีข้อมูลพื้นที่</div>`;
-      }
-
-      const iframe = document.getElementById('workAreaMapIframe');
-      const empty = document.getElementById('workAreaMapEmpty');
-      if (!iframe || !empty) return;
-
-      if (!pointCount) {
-        iframe.src = 'about:blank';
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      const lats = geoRecords.map(r => Number(r.lat));
-      const lngs = geoRecords.map(r => Number(r.lng));
-      const lat = (Math.min(...lats) + Math.max(...lats)) / 2;
-      const lng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
-      const spread = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs));
-      const zoom = spread > 0.2 ? 11 : spread > 0.05 ? 13 : 16;
-
-      iframe.src = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=${zoom}&output=embed`;
-      empty.classList.add('hidden');
-    }
-
-    function fitMapToRecords() {
-      updateAreaMapDashboard();
-      const mapSection = document.getElementById('workAreaMapIframe');
-      if (mapSection) mapSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    /* ================= เติมส่วนฟังก์ชันที่ขาดหาย ================= */
-    function updateDashboard() {
-      const targetInput = document.getElementById('inputTargetCount');
-      if (!targetInput) return;
-      let targetVal = parseInt(targetInput.value) || 100;
-      if (targetVal < 1) targetVal = 1;
-
-      const successCount = meterRecords.length;
-      const percent = Math.min((successCount / targetVal) * 100, 100).toFixed(1);
-      
-      const dashTotalTarget = document.getElementById('dashTotalTarget');
-      if(dashTotalTarget) dashTotalTarget.innerText = targetVal;
-      
-      const dashCompletedCount = document.getElementById('dashCompletedCount');
-      if(dashCompletedCount) dashCompletedCount.innerText = successCount;
-      
-      const dashPercentText = document.getElementById('dashPercentText');
-      if(dashPercentText) dashPercentText.innerText = `${percent}%`;
-      
-      const dashCircleProgress = document.getElementById('dashCircleProgress');
-      if(dashCircleProgress) {
-        const offset = 251.2 - (251.2 * percent) / 100;
-        dashCircleProgress.style.strokeDashoffset = offset;
-      }
-      
-      const dashSuccessCount = document.getElementById('dashSuccessCount');
-      if(dashSuccessCount) dashSuccessCount.innerHTML = `${successCount} <span class="text-sm font-normal text-slate-400">จุด</span>`;
-      
-      const dashSuccessBar = document.getElementById('dashSuccessBar');
-      if(dashSuccessBar) dashSuccessBar.style.width = `${percent}%`;
-      
-      const dashBarcodeCount = document.getElementById('dashBarcodeCount');
-      if(dashBarcodeCount) dashBarcodeCount.innerHTML = `${successCount} <span class="text-sm font-normal text-slate-400">รายการ</span>`;
-      
-      const dashLatestBarcode = document.getElementById('dashLatestBarcode');
-      if(dashLatestBarcode) {
-        if(meterRecords.length > 0) {
-          dashLatestBarcode.innerText = meterRecords[meterRecords.length - 1].barcodeNew || '-';
-        } else {
-          dashLatestBarcode.innerText = '-';
-        }
-      }
-
-      const dashRemainingCount = document.getElementById('dashRemainingCount');
-      if(dashRemainingCount) {
-        const remaining = Math.max(targetVal - successCount, 0);
-        dashRemainingCount.innerHTML = `${remaining} <span class="text-sm font-normal text-slate-400">จุด</span>`;
-      }
-      
-      updateAreaMapDashboard();
-    }
-
-    function formatDateDDMMYYYY(date) {
-      const d = String(date.getDate()).padStart(2, '0');
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const y = date.getFullYear() + 543;
-      return `${d}/${m}/${y}`;
-    }
-
-    function showSuccessAlert(msg) {
-      const toast = document.createElement('div');
-      toast.className = 'fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg font-kanit text-sm z-[99999] flex items-center gap-2 transition-all duration-500 transform translate-y-10 opacity-0';
-      toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${msg}`;
-      document.body.appendChild(toast);
-      
-      setTimeout(() => {
-        toast.classList.remove('translate-y-10', 'opacity-0');
-      }, 10);
-      
-      setTimeout(() => {
-        toast.classList.add('translate-y-10', 'opacity-0');
-        setTimeout(() => toast.remove(), 500);
-      }, 3000);
-    }
-
-    function exportToExcel() {
-      if(meterRecords.length === 0) {
-        alert('ไม่มีข้อมูลสำหรับส่งออก');
-        return;
-      }
-      
-      const wb = XLSX.utils.book_new();
-      
-      const wsData = [
-        ['ลำดับ', 'วัน', 'เดือน', 'ปี', 'เวลา', 'PEA เก่า', 'หน่วยเก่า', 'PEA ใหม่', 'หน่วยใหม่', 'ละติจูด', 'ลองจิจูด', 'หมายเหตุ']
-      ];
-      
-      meterRecords.forEach((item, index) => {
-        wsData.push([
-          index + 1,
-          item.day || '',
-          item.month || '',
-          item.year || '',
-          item.time || '',
-          item.barcodeOld || '',
-          item.unitOld || '',
-          item.barcodeNew || '',
-          item.unitNew || '',
-          item.lat || '',
-          item.lng || '',
-          item.note || ''
-        ]);
-      });
-      
-      const ws = XLSX.utils.aoa_to_sheet(wsData);
-      XLSX.utils.book_append_sheet(wb, ws, "PEA_METER");
-      
-      const filename = `PEA_METER_EXPORT_${formatDateDDMMYYYY(new Date()).replace(/\//g,'_')}.xlsx`;
-      XLSX.writeFile(wb, filename);
-    }
-  </script>
+  }
+  lastEng=key?'AI (Claude สำรอง)':'AI (Claude)';
+  return SMP.json(prompt,{images:[b],modelTier:'quick'});
+}
+function gkShow(){const k=gkey(),c=$('#gks');c.className='chip'+(k?' ok':'');c.textContent=k?'ใช้คีย์ที่บันทึกไว้':'ยังไม่ได้ใส่คีย์';['before','after'].forEach(x=>S[x].img&&render(x))}
+$('#gki').value=lsg('pea_gkey');$('#gmi').value=lsg('pea_gmodel');$('#gpv').value=prov();$('#cui').value=lsg('pea_curl');$('#cki').value=lsg('pea_ckey');$('#cmi').value=lsg('pea_cmodel');$('#gk').open=!gkey();
+const pvShow=()=>{const c=$('#gpv').value==='custom';$('#cust').hidden=!c;$('#gem').hidden=c};$('#gpv').onchange=pvShow;pvShow();gkShow();
+$('#gksave').onclick=()=>{
+  const p=$('#gpv').value;
+  try{
+    if(p==='custom'){const u=$('#cui').value.trim(),k=$('#cki').value.trim(),m=$('#cmi').value.trim();if(!u||!m){toast('กรอก URL และชื่อโมเดลให้ครบ');return}localStorage.setItem('pea_curl',u);localStorage.setItem('pea_ckey',k);localStorage.setItem('pea_cmodel',m)}
+    else{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}
+    localStorage.setItem('pea_prov',p);
+  }catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
+  $('#gk').open=false;gkShow();toast('บันทึกแล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
+const oldSave=()=>{const v=$('#gki').value.trim();if(!v){toast('ยังไม่ได้ใส่คีย์');return}
+  try{localStorage.setItem('pea_gkey',v);localStorage.setItem('pea_gmodel',$('#gmi').value.trim())}catch(e){toast('บันทึกคีย์ในเบราว์เซอร์นี้ไม่ได้');return}
+  $('#gk').open=false;gkShow();toast('บันทึกคีย์แล้ว เข้ามาใหม่จะใช้ค่าเดิม')};
+$('#gkdel').onclick=()=>{try{localStorage.removeItem('pea_gkey');localStorage.removeItem('pea_ckey')}catch(e){}$('#gki').value='';$('#cki').value='';gkShow();toast('ลบคีย์แล้ว')};
+let FK=null;
+function parseTxt(t,k){
+  const s=dig(t),sel=normRating($('#r_'+k).value),rm=s.match(/(\d+)\s*\(\s*(\d+)\s*\)/),rt=sel||(rm?normRating(rm[0]):'');
+  const toks=(s.replace(/(\d+)\s*\(\s*(\d+)\s*\)/g,' ').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.'));
+  const L=x=>x.split('.')[0].length,want=mode(LR.known.map(y=>y.length));
+  const pea=toks.find(x=>LR.known.includes(x))||(want&&toks.find(x=>x.replace('.','').length===want))||toks.filter(x=>x.replace('.','').length>=8).sort((a,b)=>b.length-a.length)[0]||'';
+  const q=s.replace(/(\d+)\s*\(\s*(\d+)\s*\)/g,' '),km=q.match(/k\s*w\s*h[ \t]*[:=]?[ \t]*(\d[\d.,]*)/i)||q.match(/(\d[\d.,]*)[ \t]*k\s*w\s*h/i),um=mode(LR.units.filter(y=>y.r===rt).map(y=>L(y.v)));
+  const u=km?km[1].replace(',','.'):(toks.find(x=>x!==pea&&(um?L(x)===um:L(x)>=4&&L(x)<=7))||'');
+  return{pea:cleanPea(pea),unit:applyRule(rt,cleanUnit(u)),rating:rt}}
+['before','after'].forEach(k=>{$('#fx_'+k).onclick=()=>{FK=k;$('#fot').value='';$('#fo').hidden=false}});
+function folaxPrompt(k){
+  const r=normRating($('#r_'+k).value);
+  const rule=r==='5(15)'?['- นี่คือมิเตอร์ 5(15) ให้อ่านเฉพาะเลขก่อนจุดทศนิยม ไม่ต้องอ่านเลขหลังจุด (ช่องสีแดงหรือหลักสุดท้าย)']:r?['- นี่คือมิเตอร์ '+r+' ให้อ่านเลขหน่วยให้ครบทุกหลักรวมหลังจุด']:['- ถ้าเป็นมิเตอร์ 5(15) ให้อ่านเฉพาะเลขก่อนจุดทศนิยม ไม่ต้องอ่านเลขหลังจุด (ช่องสีแดงหรือหลักสุดท้าย)','- ถ้าเป็นมิเตอร์ 15(45) หรือ 5(100) ให้อ่านเลขครบทุกหลักรวมหลังจุด'];
+  return ['อ่านรูปมิเตอร์ไฟฟ้านี้ แล้วตอบเฉพาะ 3 บรรทัดตามรูปแบบนี้ ห้ามอธิบายเพิ่ม','kWh: <เลขหน่วยที่หน้าปัด>','PEA: <เลข PEA บนป้ายหรือสติกเกอร์ของมิเตอร์ ตัวเลขล้วน ไม่มีช่องว่าง>','ประเภท: '+(r||'<5(15) หรือ 15(45) หรือ 5(100) ตามที่พิมพ์บนหน้ามิเตอร์>'),'','กฎการอ่านหน่วย:',...rule,'- อ่านทีละหลักอย่างระมัดระวัง ระวังเลขที่หน้าตาคล้ายกัน 0/8, 1/7, 3/8, 5/6, 2/7','- ห้ามนำเลขอื่นมาปน เช่น เลขเครื่อง วันที่ แรงดันไฟ ความถี่','- ถ้าหลักไหนมองไม่ชัด ให้ตอบว่า “ไม่ชัด” ห้ามเดา'].join('\n')}
+$('#focp').onclick=async()=>{
+  const t=folaxPrompt(FK||'before');
+  try{await navigator.clipboard.writeText(t);toast('คัดลอกคำสั่งแล้ว นำไปวางในแชท Folax');return}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();
+  if(ok)toast('คัดลอกคำสั่งแล้ว นำไปวางในแชท Folax');else{$('#fot').value=t;toast('คัดลอกอัตโนมัติไม่ได้ ใส่คำสั่งไว้ในช่องด้านล่างแล้ว กดค้างเพื่อคัดลอกเอง')}};
+$('#fox').onclick=()=>{$('#fo').hidden=true};
+$('#fopa').onclick=async()=>{try{$('#fot').value=await navigator.clipboard.readText()}catch(e){toast('อ่านคลิปบอร์ดไม่ได้ กดค้างในช่องแล้ววางเอง')}};
+$('#fosh').onclick=async()=>{const s=S[FK];if(!s||!s.img)return;
+  const f=new File([await jpg(s.img,1600)],'meter.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'PEA'})}catch(e){}}
+  else toast('เครื่องนี้แชร์ไฟล์ไม่ได้ ให้เปิดรูปจากแกลเลอรีแล้วเรียก Folax')};
+$('#foin').onclick=()=>{const k=FK;if(!k||!S[k].img)return;const r=parseTxt($('#fot').value,k);
+  if(!r.pea&&!r.unit){toast('ไม่พบเลข PEA หรือหน่วยในข้อความ');return}
+  if(r.rating&&!$('#r_'+k).value)$('#r_'+k).value=r.rating;
+  if(r.pea)$('#n_'+k).value=r.pea;if(r.unit)$('#u_'+k).value=r.unit;
+  S[k].ai={pea:r.pea,unit:r.unit};const e=plaus(r.pea,r.unit,r.rating,{});
+  $('#ai_'+k).textContent='Folax: นำเลขเข้าแล้ว ตรวจสอบก่อนบันทึก'+nearMsg(r.pea)+(e.th.length?' | โปรดตรวจ: '+e.th.join(', '):'');
+  $('#fo').hidden=true;render(k)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#fp').hidden=true;$('#fo').hidden=true}});
+(async()=>{
+  if(!window.claude){gdShow(false);return}
+  DL=await U('downloads');SMP=await U('sample');
+  try{if(SMP){const l=await SMP.limits();AIOK=!!(l&&l.images)}}catch(e){}
+  MCP=await U('mcp');
+  try{if(MCP){const t=await MCP.listTools();FA=!!(t&&t.fileArgs)}}catch(e){}
+  ['before','after'].forEach(k=>{if(S[k].img)render(k)});gdShow(false);
+})();
+</script>
 </body>
 </html>
