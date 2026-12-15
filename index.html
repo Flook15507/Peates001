@@ -126,7 +126,7 @@ input[type=text]:focus{border-color:var(--pea);outline:0}
 
 <main>
   <section class="card gd"><div class="fo"><b>Google Drive</b><span class="chip" id="gds">ยังไม่ได้เชื่อมต่อ</span></div><div class="fo"><span id="gdn">ยังไม่ได้เลือกโฟลเดอร์</span><button class="btn sm" id="gdc">เชื่อมต่อ / เลือกโฟลเดอร์</button></div></section>
-  <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span></summary><div class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
+  <details class="card gk" id="gk"><summary><b>AI Gemini</b><span class="chip" id="gks">ยังไม่ได้ใส่คีย์</span><span class="chip" id="lrs">เรียนรู้ 0 ภาพ</span></summary><div class="gkb"><label class="f">Gemini API Key<input type="password" id="gki" placeholder="วางคีย์ที่นี่" autocomplete="off" spellcheck="false"></label><label class="f">รุ่นโมเดล (เว้นว่างได้)<input type="text" id="gmi" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false"></label><div class="aib"><button class="btn sm" id="gksave">บันทึกคีย์</button><button class="btn sm sec" id="gkdel">ลบคีย์</button></div><div class="aib"><button class="btn sm sec" id="lrc">ล้างข้อมูลที่เรียนรู้</button><span>ระบบจำเลขที่ยืนยันแล้ว และภาพที่ AI อ่านผิด เพื่อใช้เป็นตัวอย่างให้ AI ครั้งต่อไป</span></div><p class="note">คีย์จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้ เข้ามาใหม่ใช้ค่าเดิมได้เลย และส่งไปที่ Google เท่านั้น</p></div></details>
   <div class="grid" id="grid"></div>
 
   <div class="actions">
@@ -249,6 +249,7 @@ async function files(){
     const blob=c;
     const n=($("#n_"+k).value.trim()||"nonumber").replace(/[\\/:*?"<>|\s]+/g,"_");
     out.push({k,blob});}
+  ["before","after"].forEach(k=>{if(S[k].img)learn(k)});
   if(["before","after"].some(k=>S[k].img&&!$("#n_"+k).value.trim()))toast("ยังไม่ได้กรอกหมายเลขในบางรูป");
   return [await combine(out.map(o=>o.blob))];
 }
@@ -324,24 +325,57 @@ async function readAI(k,force){
   st.textContent='AI กำลังอ่านเลข...';
   try{
     const b=await new Promise(res=>s.img.toBlob(res,'image/jpeg',.9));
-    const o=await extract(b,'This is a photo of an electricity meter in Thailand (PEA). Return ONLY a JSON object {"pea": string or null, "unit": string or null}. pea = the PEA equipment number printed on the meter label or sticker (digits, may include letters). unit = the kWh reading shown on the meter display or dial (digits only). Use null when not clearly visible. Do not guess.');
-    const pe=o&&o.pea!=null?String(o.pea).trim():'',un=o&&o.unit!=null?String(o.unit).trim():'';
-    if(S[k]!==s)return;
+    const o=await extract(b);
+    const pe=cleanPea(o&&o.pea),un=cleanUnit(o&&o.unit);
+    if(S[k]!==s)return;s.ai={pea:pe,unit:un};
     if(pe&&(force||!$('#n_'+k).value.trim()))$('#n_'+k).value=pe;
     if(un&&(force||!$('#u_'+k).value.trim()))$('#u_'+k).value=un;
-    st.textContent=(pe||un)?lastEng+' อ่านเลขแล้ว ตรวจสอบก่อนบันทึก':'AI ไม่พบเลขในภาพ กรอกเองได้';
+    st.textContent=(pe||un)?lastEng+' อ่านเลขแล้ว ตรวจสอบก่อนบันทึก'+nearMsg(pe):'AI ไม่พบเลขในภาพ กรอกเองได้';
     render(k);
   }catch(e){st.textContent=e&&e.code==='not_granted'?'ยังไม่ได้อนุญาตให้ AI อ่านรูป':(e&&e.msg)||'AI อ่านเลขไม่สำเร็จ กรอกเองได้'}
 }
 let lastEng='AI';
+const LK='pea_learn';let LR={n:0,fix:0,ex:[],fixes:[],known:[]};
+try{const j=JSON.parse(localStorage.getItem(LK));if(j&&j.ex&&j.known)LR=j}catch(e){}
+const lsave=()=>{try{localStorage.setItem(LK,JSON.stringify(LR))}catch(e){if(LR.ex.length){LR.ex.shift();lsave()}}};
+const dig=s=>String(s==null?'':s).replace(/[๐-๙]/g,c=>String.fromCharCode(c.charCodeAt(0)-3616));
+const cleanPea=v=>dig(v).replace(/[^0-9A-Za-z-]/g,'').toUpperCase();
+const cleanUnit=v=>dig(v).replace(/[^0-9.]/g,'');
+const ed1=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return d===1};
+const nearMsg=p=>{const x=p&&!LR.known.includes(p)?LR.known.find(y=>ed1(y,p)):'';return x?' (ใกล้เคียงเลขที่เคยบันทึก: '+x+')':''};
+function buildPrompt(){
+  let p='Read ONE electricity meter photo (Thailand, PEA). Extract ONLY two values and ignore everything else (serial numbers, dates, multipliers, brand, voltage, any other text). pea = the PEA equipment number on the meter label or sticker. unit = the energy reading (kWh) on the register: digits only, use a decimal point only if the meter clearly marks a decimal digit. Return ONLY a JSON object {"pea": string or null, "unit": string or null}. Use null if not clearly visible. Never guess.';
+  const c={};LR.known.forEach(x=>c[x.length]=(c[x.length]||0)+1);const m=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(m&&LR.known.length>=3)p+=' PEA numbers confirmed earlier usually have '+m[0]+' characters (examples: '+LR.known.slice(-3).join(', ')+').';
+  const f=LR.fixes.slice(-8).map(x=>x.f+': AI read '+JSON.stringify(x.a)+' but the correct value was '+JSON.stringify(x.c));
+  if(f.length)p+=' Past mistakes to avoid: '+f.join('; ')+'.';
+  return p}
+function shots(prompt){const ex=LR.ex.slice(-3);if(!ex.length)return[{text:prompt}];
+  const o=[{text:prompt+' Solved examples follow: each image is followed by its correct answer.'}];
+  ex.forEach(e=>o.push({inline_data:{mime_type:'image/jpeg',data:e.img.split(',')[1]}},{text:'Correct answer: '+JSON.stringify({pea:e.pea||null,unit:e.unit||null})}));
+  o.push({text:'Now read the next photo. Answer with JSON only.'});return o}
+function lrShow(){const c=$('#lrs');c.textContent=LR.n?'เรียนรู้ '+LR.n+' ภาพ (แม่น '+Math.round((LR.n-LR.fix)*100/LR.n)+'%)':'เรียนรู้ 0 ภาพ'}
+function learn(k){
+  const s=S[k];if(!s||!s.ai)return;
+  const pea=cleanPea($('#n_'+k).value),unit=cleanUnit($('#u_'+k).value);if(!pea&&!unit)return;
+  const sig=pea+'|'+unit;if(s.lsig===sig)return;s.lsig=sig;
+  const a=s.ai,badP=a.pea!==pea,badU=a.unit!==unit;LR.n++;
+  if(badP||badU){LR.fix++;
+    if(badP&&pea)LR.fixes.push({f:'PEA number',a:a.pea,c:pea});
+    if(badU&&unit)LR.fixes.push({f:'kWh reading',a:a.unit,c:unit});
+    LR.fixes=LR.fixes.slice(-20);
+    try{const c=document.createElement('canvas'),r=Math.min(1,640/Math.max(s.img.width,s.img.height));c.width=Math.round(s.img.width*r);c.height=Math.round(s.img.height*r);c.getContext('2d').drawImage(s.img,0,0,c.width,c.height);LR.ex.push({img:c.toDataURL('image/jpeg',.7),pea,unit});LR.ex=LR.ex.slice(-6)}catch(e){}}
+  if(pea&&!LR.known.includes(pea)){LR.known.push(pea);LR.known=LR.known.slice(-300)}
+  lsave();lrShow()}
+$('#lrc').onclick=()=>{LR={n:0,fix:0,ex:[],fixes:[],known:[]};lsave();lrShow();toast('ล้างข้อมูลที่เรียนรู้แล้ว')};lrShow();
 const lsg=k=>{try{return(localStorage.getItem(k)||'').trim()}catch(e){return''}};
 const gkey=()=>lsg('pea_gkey'),gmodel=()=>lsg('pea_gmodel')||'gemini-flash-latest';
-async function extract(b,prompt){
-  const key=gkey();
+async function extract(b){
+  const key=gkey(),prompt=buildPrompt();
   if(key){
     try{
       const u8=new Uint8Array(await b.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:btoa(bin)}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(gmodel())+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[...shots(prompt),{inline_data:{mime_type:'image/jpeg',data:btoa(bin)}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
       if(!r.ok){const t=r.status;throw{msg:(t===400||t===403)?'คีย์ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (รหัส '+t+')':t===404?'ไม่พบรุ่นโมเดลที่ตั้งไว้ ตรวจชื่อรุ่น':t===429?'ใช้ Gemini เกินโควตา รอสักครู่แล้วลองใหม่':'Gemini ตอบกลับผิดพลาด (รหัส '+t+')'}}
       const j=await r.json(),tx=(((j.candidates||[])[0]||{}).content||{}).parts;
       lastEng='Gemini';return JSON.parse((tx||[]).map(p=>p.text||'').join('').replace(/```json|```/g,'').trim());
