@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PEA Meter Snap – บันทึกมิเตอร์ ก่อน–หลัง</title>
-<meta name="claude:search" content="เว็บแอปบันทึกค่ามิเตอร์ไฟฟ้า ถ่ายภาพก่อนและหลัง ให้ AI อ่านเลขหน่วยและหมายเลข PEA กรอกลงช่องให้อัตโนมัติ แล้วรวมเป็นภาพเดียวพร้อมกรอบระบุตำแหน่งตัวเลข บันทึกลงเครื่องหรือแชร์ไป Google Drive ได้ แสดงหน่วยที่ใช้แบบมิเตอร์หน้าปัดตัวเลข ใช้งานบนมือถือ เรียกอีกอย่างว่า OCR มิเตอร์ไฟ, meter reading logger.">
+<meta name="claude:search" content="เว็บแอปบันทึกค่ามิเตอร์ไฟฟ้า ถ่ายภาพก่อนและหลัง ให้ AI อ่านเลขหน่วย ประเภทมิเตอร์ 5(15), 15(45), 5(100) และหมายเลข PEA กรอกลงช่องให้อัตโนมัติ แสดงค่าไว้ใต้ภาพก่อนและหลัง แล้วรวมเป็นภาพเดียวพร้อมกรอบระบุตำแหน่งตัวเลข บันทึกลงเครื่องหรือแชร์ไป Google Drive ได้ แสดงหน่วยที่ใช้แบบมิเตอร์หน้าปัดตัวเลข ใช้งานบนมือถือ เรียกอีกอย่างว่า OCR มิเตอร์ไฟ, meter reading logger.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#f7f2f6;--card:#fff;--ink:#241326;--mut:#74667a;--line:#e8dce6;--soft:#f3e7f1;--p:#74045f;--hero:#4a0640;--acc:#ffb020;--ok:#0b8a68;--bad:#c42a5e;--okbg:#dcf4ec;--badbg:#fbe1ea;--wbg:#fff0d0;--wt:#8a5600;color-scheme:light}
@@ -52,8 +52,8 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;font-
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.drop,.btn{transition:none}}
 .f{display:block;font-size:13px;color:var(--mut);font-weight:500}
-.f input{width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Prompt,"Noto Sans Thai",Tahoma,sans-serif;outline:0;font-variant-numeric:tabular-nums}
-.f input:focus{border-color:var(--p)}
+.f input,.f select{width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Prompt,"Noto Sans Thai",Tahoma,sans-serif;outline:0;font-variant-numeric:tabular-nums}
+.f input:focus,.f select:focus{border-color:var(--p)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .units{display:flex;align-items:center;gap:12px;background:var(--hero);color:#fff;padding:14px 16px;border-radius:16px;margin:12px 0}
 .units small{display:block;opacity:.75;font-size:12px}
@@ -87,12 +87,15 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;font-
   <section class="card">
     <h2><span class="n">2</span>ให้ AI อ่านค่า</h2>
     <button class="btn pri" id="ai" disabled></button>
-    <p class="hint">AI จะอ่านเลขหน่วยและหมายเลข PEA แล้วกรอกให้ในช่องด้านล่าง ตรวจและแก้ไขได้เสมอ</p>
+    <p class="hint">ใช้ AI รุ่นเบาที่ประหยัดโควตาที่สุด อ่านประเภทมิเตอร์ เลขหน่วย และหมายเลข PEA ให้ มิเตอร์ 5(15) อ่านเฉพาะจำนวนเต็ม ไม่เอาเลขหลังจุด ส่วน 15(45) และ 5(100) อ่านครบทุกหลัก ตรวจและแก้ไขได้เสมอ</p>
   </section>
 
   <section class="card">
     <h2><span class="n">3</span>ตรวจสอบค่า</h2>
-    <label class="f">หมายเลข PEA (ป้ายบนมิเตอร์)<input id="pea" type="text" autocomplete="off" placeholder="ยังไม่ระบุ"></label>
+    <div class="two" style="margin-top:0">
+      <label class="f">หมายเลข PEA (ป้ายบนมิเตอร์)<input id="pea" type="text" autocomplete="off" placeholder="ยังไม่ระบุ"></label>
+      <label class="f">ประเภทมิเตอร์<select id="mt"><option value="">อัตโนมัติ (AI)</option><option>5(15)</option><option>15(45)</option><option>5(100)</option></select></label>
+    </div>
     <div class="two">
       <label class="f">เลขมิเตอร์ ก่อน<input id="rb" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label class="f">เลขมิเตอร์ หลัง<input id="ra" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
@@ -120,14 +123,17 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;font-
 
 <script>
 const $=id=>document.getElementById(id);
-const S={before:null,after:null,pea:'',rb:'',ra:'',note:'',boxes:true,dt:new Date()};
+const S={before:null,after:null,pea:'',mt:'',rb:'',ra:'',note:'',boxes:true,dt:new Date()};let mtAuto=false;
 const K={before:{t:'ก่อน',c:'b'},after:{t:'หลัง',c:'a'}};
 const CAM='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const SPK='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7zM19 15l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>';
 const PROMPT=`You are reading a photo of a Thai PEA (Provincial Electricity Authority) electricity meter.
 Return ONLY one JSON object, no markdown:
-{"is_meter":boolean,"reading":string|null,"pea_number":string|null,"confidence":number,"reading_box":[x,y,w,h]|null,"pea_box":[x,y,w,h]|null}
-- reading: the kWh register value on the meter display or dials, digits only. Keep a decimal point only if the display clearly has a separate decimal digit (often red or boxed); otherwise integer digits only.
+{"is_meter":boolean,"meter_type":"5(15)"|"15(45)"|"5(100)"|null,"int_part":string|null,"dec_part":string|null,"pea_number":string|null,"confidence":number,"reading_box":[x,y,w,h]|null,"pea_box":[x,y,w,h]|null}
+- meter_type: the current rating printed on the meter face, such as 5(15) A, 15(45) A or 5(100) A. Normalize to exactly "5(15)", "15(45)" or "5(100)". null if not printed or not legible.
+- int_part: the kWh digits before the decimal point (black drums, or digits left of the point), digits only, keep leading zeros.
+- dec_part: the digits after the decimal point (usually a red or boxed drum, or digits right of the point), digits only. null if the display has none.
+- reading_box: a box around the whole kWh display.
 - pea_number: the PEA asset number on the meter label or sticker (often starts with "PEA" or is an 8-12 digit number near a barcode). Letters and digits only, without the word PEA.
 - confidence: 0 to 1 for the reading.
 - reading_box and pea_box: tight bounding boxes around those items as fractions of image width and height (0 to 1, origin top-left, order x y w h).
@@ -168,23 +174,35 @@ async function load(file,k){
 const box=b=>Array.isArray(b)&&b.length===4&&b.every(n=>typeof n==='number'&&n>=0&&n<=1.01)?b:null;
 function apply(k,v){
   v=v&&typeof v==='object'?v:{};
-  const rd=v.reading!=null?String(v.reading).replace(/[^\d.]/g,''):'';
+  const dg=s=>s==null?'':String(s).replace(/\D/g,'');
+  const mt=TYPES.find(t=>String(v.meter_type||'').replace(/[\sAa]/g,'')===t)||'';
   const pea=v.pea_number!=null?String(v.pea_number).replace(/[^0-9A-Za-z-]/g,'').toUpperCase():'';
   const cf=Math.max(0,Math.min(1,+v.confidence||0));
-  S[k].ai={rd,pea,rb:box(v.reading_box),pb:box(v.pea_box),cf};
-  if(v.is_meter===false)chip(k,'ไม่พบมิเตอร์ในภาพ','bad');
-  else if(!rd)chip(k,'อ่านค่าไม่ชัด ลองถ่ายใหม่','bad');
-  else chip(k,`อ่านได้ ${rd} (${Math.round(cf*100)}%)`,'ok');
-  $(k==='before'?'rb':'ra').value=rd;
+  S[k].ai={ip:dg(v.int_part),dp:dg(v.dec_part),mt,pea,rb:box(v.reading_box),pb:box(v.pea_box),cf,meter:v.is_meter!==false};
+}
+const TYPES=['5(15)','15(45)','5(100)'];
+/* 5(15): จำนวนเต็มเท่านั้น | 15(45), 5(100) หรือไม่ทราบ: อ่านครบทุกหลัก */
+const compose=(a,t)=>!a.ip?'':(t==='5(15)'||!a.dp)?a.ip:a.ip+'.'+a.dp;
+function fill(){
+  const s=$('mt');
+  if(!s.value){const a=['before','after'].map(k=>S[k]&&S[k].ai).find(a=>a&&a.mt);if(a){s.value=a.mt;mtAuto=true}}
+  ['before','after'].forEach(k=>{
+    const a=S[k]&&S[k].ai;if(!a)return;
+    const r=compose(a,s.value);$(k==='before'?'rb':'ra').value=r;
+    if(!a.meter)chip(k,'ไม่พบมิเตอร์ในภาพ','bad');
+    else if(!r)chip(k,'อ่านค่าไม่ชัด ลองถ่ายใหม่','bad');
+    else chip(k,`อ่านได้ ${r} (${Math.round(a.cf*100)}%)`,'ok');
+  });
 }
 async function runAI(){
   const ks=['before','after'].filter(k=>S[k]);if(!ks.length)return;
-  $('ai').disabled=true;aiLabel(true);
+  $('ai').disabled=true;aiLabel(true);if(mtAuto){$('mt').value='';mtAuto=false}
   let sample=null;try{sample=await claude.use('sample')}catch(e){}
   if(!sample){toast('ฟีเจอร์ AI ใช้ไม่ได้ในมุมมองนี้ กรอกตัวเลขเองได้เลย');aiLabel(false);sync();return}
+  const lim=await sample.limits().catch(()=>null),tier=lim&&lim.modelTiers&&!lim.modelTiers.includes('quick')?'default':'quick';
   for(const k of ks){
-    chip(k,'AI กำลังอ่าน…','busy');
-    try{apply(k,await sample.json(PROMPT,{images:[S[k].blob],cache:false}))}
+    chip(k,'AI กำลังอ่าน…','busy');S[k].ai=null;
+    try{apply(k,await sample.json(PROMPT,{images:[S[k].blob],cache:false,modelTier:tier}))}
     catch(e){
       chip(k,'อ่านไม่สำเร็จ','bad');
       const c=e&&e.code;
@@ -195,7 +213,7 @@ async function runAI(){
   }
   const p=(S.before&&S.before.ai&&S.before.ai.pea)||(S.after&&S.after.ai&&S.after.ai.pea);
   if(p)$('pea').value=p;
-  aiLabel(false);sync();
+  fill();aiLabel(false);sync();
 }
 
 /* ---------- values ---------- */
@@ -206,7 +224,7 @@ function digs(u){
   return{d:(String(i).padStart(5,'0').slice(-5)+dec).split(''),off:false};
 }
 function sync(){
-  S.pea=$('pea').value.trim();S.rb=$('rb').value.trim();S.ra=$('ra').value.trim();S.note=$('note').value.trim();
+  S.mt=$('mt').value;S.pea=$('pea').value.trim();S.rb=$('rb').value.trim();S.ra=$('ra').value.trim();S.note=$('note').value.trim();
   const u=units(),g=digs(u);
   $('drums').className='drums'+(g.off?' off':'');
   $('drums').innerHTML=g.d.map((c,i)=>`<i class="${i===5?'r':''}">${c}</i>`).join('');
@@ -220,6 +238,7 @@ function sync(){
   draw();
 }
 ['pea','rb','ra','note'].forEach(i=>$(i).oninput=sync);
+$('mt').onchange=()=>{mtAuto=false;fill();sync()};
 $('box').onchange=e=>{S.boxes=e.target.checked;draw()};
 
 /* ---------- combined image ---------- */
@@ -229,10 +248,10 @@ async function draw(){
   try{await document.fonts.load('600 40px Prompt','ก่อนหลังPEA0123')}catch(e){}
   if(id!==rid)return;
   const c=$('out'),x=c.getContext('2d');
-  const CW=1000,G=24,P=40,HH=170,FH=250,Y0=HH+30;
+  const CW=1000,G=24,P=40,HH=170,FH=250,CH=170,Y0=HH+30;
   const ph=k=>S[k]?S[k].cv.height*CW/S[k].cv.width:750;
   const H=Math.round(Math.min(1400,Math.max(ph('before'),ph('after'))));
-  const W=P*2+CW*2+G,FY=Y0+H+30;c.width=W;c.height=FY+FH;
+  const W=P*2+CW*2+G,FY=Y0+H+CH+30;c.width=W;c.height=FY+FH;
   const F=(s,w)=>{x.font=`${w} ${s}px Prompt,"Noto Sans Thai",Sarabun,Tahoma,sans-serif`};
   const T=(s,px,py,sz,w,col,al,max)=>{F(sz,w);if(max)while(x.measureText(s).width>max&&sz>18){sz-=2;F(sz,w)}x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='alphabetic';x.fillText(s,px,py)};
   const rr=(px,py,w,h,r)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
@@ -243,10 +262,15 @@ async function draw(){
   T('บันทึกค่ามิเตอร์ไฟฟ้า',W-P,58,34,500,'rgba(255,255,255,.78)','right');
   T(S.dt.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}),W-P,118,40,600,'#fff','right');
   ['before','after'].forEach((k,i)=>{
-    const px=P+i*(CW+G),p=S[k];let dx=px,dy=Y0,dw=CW,dh=H;
-    x.save();rr(px,Y0,CW,H,28);x.fillStyle='#f1e7ef';x.fill();x.clip();
+    const px=P+i*(CW+G),p=S[k],val=k==='before'?S.rb:S.ra;let dx=px,dy=Y0,dw=CW,dh=H;
+    x.save();rr(px,Y0,CW,H+CH,28);x.fillStyle='#f1e7ef';x.fill();x.clip();
     if(p){const s=Math.min(CW/p.cv.width,H/p.cv.height);dw=p.cv.width*s;dh=p.cv.height*s;dx=px+(CW-dw)/2;dy=Y0+(H-dh)/2;x.drawImage(p.cv,dx,dy,dw,dh)}
     else T('ยังไม่มีภาพ'+K[k].t,px+CW/2,Y0+H/2,44,500,'#b9a6b5','center');
+    x.fillStyle='#4a0640';x.fillRect(px,Y0+H,CW,CH);x.fillStyle='#ffb020';x.fillRect(px,Y0+H,CW,6);
+    T('เลขมิเตอร์ (kWh)'+(S.mt?' · '+S.mt+' A':''),px+34,Y0+H+54,28,500,'rgba(255,255,255,.75)','left',CW*.5);
+    T(val||'–',px+34,Y0+H+136,78,700,'#fff','left',CW*.5);
+    T('หมายเลข PEA',px+CW-34,Y0+H+54,28,500,'rgba(255,255,255,.75)','right');
+    T(S.pea||'–',px+CW-34,Y0+H+132,54,700,'#ffb020','right',CW*.46);
     x.restore();if(!p)return;
     const lab=(b,col,tc,txt)=>{
       if(!b)return;const bx=dx+b[0]*dw,by=dy+b[1]*dh,bw=b[2]*dw,bh=b[3]*dh;
@@ -255,7 +279,7 @@ async function draw(){
       const lx=Math.min(Math.max(bx,dx+6),dx+dw-tw-6);let ly=by-th-8;if(ly<dy+6)ly=by+bh+8;
       rr(lx,ly,tw,th,14);x.fillStyle=col;x.fill();T(txt,lx+16,ly+38,36,600,tc);
     };
-    if(S.boxes&&p.ai){lab(p.ai.rb,'#16c784','#06281d',p.ai.rd&&('ค่า '+p.ai.rd));lab(p.ai.pb,'#ffb020','#3a2500',p.ai.pea&&('PEA '+p.ai.pea))}
+    if(S.boxes&&p.ai){lab(p.ai.rb,'#16c784');lab(p.ai.pb,'#ffb020')}
     F(38,700);const bt=K[k].t,bw=x.measureText(bt).width+44,b1=k==='before';
     rr(dx+18,dy+18,bw,64,32);x.fillStyle=b1?'#ffb020':'#0b8a68';x.fill();T(bt,dx+40,dy+62,38,700,b1?'#3a2500':'#fff');
   });
@@ -283,7 +307,7 @@ $('ai').onclick=runAI;
 $('save').onclick=async()=>dl(name()+'.jpg',await jpg());
 $('csv').onclick=()=>{
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"',u=units();
-  dl(name()+'.csv','\ufeff'+['วันเวลา,หมายเลข PEA,เลขก่อน,เลขหลัง,หน่วยที่ใช้ (kWh),หมายเหตุ',[q(S.dt.toLocaleString('th-TH')),q(S.pea),q(S.rb),q(S.ra),u==null?'':u,q(S.note)].join(',')].join('\n'));
+  dl(name()+'.csv','\ufeff'+['วันเวลา,หมายเลข PEA,ประเภทมิเตอร์,เลขก่อน,เลขหลัง,หน่วยที่ใช้ (kWh),หมายเหตุ',[q(S.dt.toLocaleString('th-TH')),q(S.pea),q(S.mt),q(S.rb),q(S.ra),u==null?'':u,q(S.note)].join(',')].join('\n'));
 };
 $('share').onclick=async()=>{
   const f=new File([await jpg()],name()+'.jpg',{type:'image/jpeg'});
