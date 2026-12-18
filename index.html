@@ -87,6 +87,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;font-
   <section class="card">
     <h2><span class="n">2</span>ให้ AI อ่านค่า</h2>
     <button class="btn pri" id="ai" disabled></button>
+    <div class="warn" id="aist" hidden></div>
     <p class="hint">ใช้ AI รุ่นที่แม่นยำที่สุด (อ่านนานขึ้นเล็กน้อยต่อภาพ) อ่านประเภทมิเตอร์ เลขหน่วย และหมายเลข PEA ให้ มิเตอร์ 5(15) อ่านเฉพาะจำนวนเต็ม ไม่เอาเลขหลังจุด ส่วน 15(45) และ 5(100) อ่านครบทุกหลัก ตรวจและแก้ไขได้เสมอ</p>
   </section>
 
@@ -195,26 +196,40 @@ function fill(){
     else chip(k,`อ่านได้ ${r} (${Math.round(a.cf*100)}%)`,'ok');
   });
 }
+const AIERR={not_granted:'ยังไม่ได้อนุญาตให้ AI ใช้งาน กดอ่านใหม่แล้วเลือกอนุญาต',sampling_disabled:'บัญชีหรือองค์กรของคุณยังไม่เปิดให้ใช้ Claude ในหน้านี้',session_expired:'หมดเวลาเข้าสู่ระบบ เปิดหน้านี้ใหม่แล้วล็อกอิน',images_unavailable:'มุมมองนี้ส่งรูปให้ AI ไม่ได้',image_rejected:'ไฟล์รูปนี้ AI รับไม่ได้ ลองถ่ายหรือเลือกรูปใหม่',refused:'AI ไม่อ่านภาพนี้ ลองถ่ายใหม่',invalid_json:'AI ตอบรูปแบบไม่ถูกต้อง ลองอีกครั้ง'};
+const NOAI='AI ใช้ไม่ได้ในมุมมองนี้ ให้เปิดหน้านี้ในแอป Claude หรือ claude.ai ที่ล็อกอินอยู่ ระหว่างนี้กรอกตัวเลขเองได้';
+const aiNote=t=>{const e=$('aist');e.textContent=t;e.hidden=!t};
+const aiMsg=e=>{const c=(e&&e.code)||'error',m=c==='rate_limited'?(e.reason==='usage_limit'?'โควตาการใช้ Claude ของคุณเต็มชั่วคราว':'เรียก AI ถี่เกินไป รอสักครู่แล้วลองใหม่'):(AIERR[c]||'AI ตอบไม่สำเร็จ ลองอีกครั้ง');return m+' ['+c+(e&&e.message?': '+String(e.message).slice(0,100):'')+']'};
+const RETRY=['invalid_request','upstream_error','empty_completion','invalid_json'],FATAL=['not_granted','rate_limited','sampling_disabled','session_expired','images_unavailable'];
+async function ask(sample,blob,tiers){
+  let err;
+  for(const t of tiers){
+    try{return await sample.json(PROMPT,{images:[blob],cache:false,modelTier:t})}
+    catch(e){err=e;if(!RETRY.includes(e&&e.code))break}
+  }
+  throw err;
+}
 async function runAI(){
   const ks=['before','after'].filter(k=>S[k]);if(!ks.length)return;
-  $('ai').disabled=true;aiLabel(true);if(mtAuto){$('mt').value='';mtAuto=false}
-  let sample=null;try{sample=await claude.use('sample')}catch(e){}
-  if(!sample){toast('ฟีเจอร์ AI ใช้ไม่ได้ในมุมมองนี้ กรอกตัวเลขเองได้เลย');aiLabel(false);sync();return}
-  const lim=await sample.limits().catch(()=>null),tier=lim&&lim.modelTiers&&!lim.modelTiers.includes('complex')?'default':'complex';
-  for(const k of ks){
-    chip(k,'AI กำลังอ่าน…','busy');S[k].ai=null;
-    try{apply(k,await sample.json(PROMPT,{images:[S[k].blob],cache:false,modelTier:tier}))}
-    catch(e){
-      chip(k,'อ่านไม่สำเร็จ','bad');
-      const c=e&&e.code;
-      if(c==='not_granted'){toast('ยังไม่ได้อนุญาตให้ AI ใช้งาน');break}
-      if(c==='rate_limited'){toast('ใช้งาน AI ถี่เกินไป รอสักครู่แล้วลองใหม่');break}
-      if(c==='images_unavailable'){toast('มุมมองนี้ส่งรูปให้ AI ไม่ได้ กรอกตัวเลขเอง');break}
+  $('ai').disabled=true;aiLabel(true);aiNote('');if(mtAuto){$('mt').value='';mtAuto=false}
+  try{
+    let sample=null;try{sample=await claude.use('sample')}catch(e){}
+    if(!sample){aiNote(NOAI);return}
+    let lim=null;try{lim=await sample.limits()}catch(e){}
+    if(lim&&!lim.images){aiNote(AIERR.images_unavailable+' กรอกตัวเลขเองได้');return}
+    const all=['complex','default','quick'],mt=lim&&lim.modelTiers,tiers=mt?all.filter(t=>mt.includes(t)):all;
+    if(!tiers.length)tiers.push('default');
+    let bad=null;
+    for(const k of ks){
+      chip(k,'AI กำลังอ่าน…','busy');S[k].ai=null;
+      try{apply(k,await ask(sample,S[k].blob,tiers))}
+      catch(e){chip(k,'อ่านไม่สำเร็จ','bad');bad=e||{};if(FATAL.includes(bad.code))break}
     }
-  }
-  const p=(S.before&&S.before.ai&&S.before.ai.pea)||(S.after&&S.after.ai&&S.after.ai.pea);
-  if(p)$('pea').value=p;
-  fill();aiLabel(false);sync();
+    if(bad)aiNote(aiMsg(bad));
+    const p=(S.before&&S.before.ai&&S.before.ai.pea)||(S.after&&S.after.ai&&S.after.ai.pea);
+    if(p)$('pea').value=p;
+    fill();
+  }finally{aiLabel(false);sync()}
 }
 
 /* ---------- values ---------- */
@@ -318,6 +333,7 @@ $('share').onclick=async()=>{
   toast('แชร์ตรงไม่ได้ที่นี่ กด “บันทึกรูปลงเครื่อง” แล้วอัปโหลดขึ้น Drive');
 };
 sync();
+(async()=>{try{const s=await claude.use('sample');if(!s)aiNote(NOAI)}catch(e){}})();
 </script>
 </body>
 </html>
