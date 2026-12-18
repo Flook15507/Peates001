@@ -87,7 +87,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;font-
   <section class="card">
     <h2><span class="n">2</span>ให้ AI อ่านค่า</h2>
     <button class="btn pri" id="ai" disabled></button>
-    <p class="hint">ใช้ AI รุ่นเบาที่ประหยัดโควตาที่สุด อ่านประเภทมิเตอร์ เลขหน่วย และหมายเลข PEA ให้ มิเตอร์ 5(15) อ่านเฉพาะจำนวนเต็ม ไม่เอาเลขหลังจุด ส่วน 15(45) และ 5(100) อ่านครบทุกหลัก ตรวจและแก้ไขได้เสมอ</p>
+    <p class="hint">ใช้ AI รุ่นที่แม่นยำที่สุด (อ่านนานขึ้นเล็กน้อยต่อภาพ) อ่านประเภทมิเตอร์ เลขหน่วย และหมายเลข PEA ให้ มิเตอร์ 5(15) อ่านเฉพาะจำนวนเต็ม ไม่เอาเลขหลังจุด ส่วน 15(45) และ 5(100) อ่านครบทุกหลัก ตรวจและแก้ไขได้เสมอ</p>
   </section>
 
   <section class="card">
@@ -137,6 +137,7 @@ Return ONLY one JSON object, no markdown:
 - pea_number: the PEA asset number on the meter label or sticker (often starts with "PEA" or is an 8-12 digit number near a barcode). Letters and digits only, without the word PEA.
 - confidence: 0 to 1 for the reading.
 - reading_box and pea_box: tight bounding boxes around those items as fractions of image width and height (0 to 1, origin top-left, order x y w h).
+- Read every digit one by one and double-check each against the image. If a drum is half-turned between two numbers, use the lower number. Do not confuse 1/7, 3/8, 5/6, 0/8.
 - Use null for anything not clearly legible. Never guess digits.`;
 
 /* ---------- UI ---------- */
@@ -199,7 +200,7 @@ async function runAI(){
   $('ai').disabled=true;aiLabel(true);if(mtAuto){$('mt').value='';mtAuto=false}
   let sample=null;try{sample=await claude.use('sample')}catch(e){}
   if(!sample){toast('ฟีเจอร์ AI ใช้ไม่ได้ในมุมมองนี้ กรอกตัวเลขเองได้เลย');aiLabel(false);sync();return}
-  const lim=await sample.limits().catch(()=>null),tier=lim&&lim.modelTiers&&!lim.modelTiers.includes('quick')?'default':'quick';
+  const lim=await sample.limits().catch(()=>null),tier=lim&&lim.modelTiers&&!lim.modelTiers.includes('complex')?'default':'complex';
   for(const k of ks){
     chip(k,'AI กำลังอ่าน…','busy');S[k].ai=null;
     try{apply(k,await sample.json(PROMPT,{images:[S[k].blob],cache:false,modelTier:tier}))}
